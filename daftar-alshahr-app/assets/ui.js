@@ -374,7 +374,7 @@
     wrap.id = 'lockScreen';
     wrap.className = 'gate';
     wrap.innerHTML = '<div class="gate-in">' + gateHead('اكتب الرقم السري عشان تفتح') +
-      (st.bioId && bioAvailable() ? '<button class="btn bio-btn" id="gateBio" type="button">' + ic('lock', 'sm') + ' افتح بالبصمة</button>' : '') +
+      (st.bioId && bioAvailable() ? '<button class="btn bio-btn" id="gateBio" type="button">' + ic('finger', 'sm') + ' افتح بالبصمة</button>' : '') +
       '<input id="gatePass" class="gate-input pin-input" type="password" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="• • • • •">' +
       '<div id="gateErr" class="gate-err"></div>' +
       '<button class="btn" id="gateGo" type="button">فتح</button>' +
