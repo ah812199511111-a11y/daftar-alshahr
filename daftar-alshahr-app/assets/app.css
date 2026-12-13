@@ -566,3 +566,13 @@ html[data-theme="night"] .logo-stop-2{stop-color:#1f9e73}
 .theme-opt .pv i{width:9px;height:9px;border-radius:50%;display:block}
 .pv-light{background:#f4f7f5;border:1px solid #e3e9e6}
 .pv-night{background:#1b222a;border:1px solid #26303a}
+html[data-theme="night"] .leg .nm{color:#dce6ea}
+html[data-theme="night"] .leg .pct{color:#f2f5f7}
+html[data-theme="night"] .leg .amt{color:#9fb0be}
+html[data-theme="night"] .row .nm,html[data-theme="night"] .card-title,html[data-theme="night"] .sumrow,html[data-theme="night"] .switch .lab{color:#e8eff2}
+html[data-theme="night"] .totalcard .cap,html[data-theme="night"] .duo .cap{color:#9fb0be}
+html[data-theme="night"] .menu-item{color:#e8eff2}
+html[data-theme="night"] .qrow .meta,html[data-theme="night"] .row .meta{color:#9fb0be}
+html[data-theme="night"] .theme-opt{background:#1b222a;border-color:#26303a;color:#e8eff2}
+html[data-theme="night"] .theme-opt.on{border-color:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.16)}
+html[data-theme="night"] .hint,html[data-theme="night"] .field .hint{color:#9fb0be}
