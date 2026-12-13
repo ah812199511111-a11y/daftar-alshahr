@@ -421,10 +421,11 @@
     state.expenses = [
       { id: uid('ex'), date: d(2), title: 'إيجار الشقة', amount: 3500, cat: 'home', kind: 'expense', need: 'need', item: '', wallet: 'w-bank', note: 'شهر ' + monthName(ym) },
       { id: uid('ex'), date: d(3), title: 'فاتورة الكهرباء', amount: 420, cat: 'bills', kind: 'expense', need: 'need', item: '', wallet: 'w-bank', note: '' },
-      { id: uid('ex'), date: d(5), title: 'مواصلات', amount: 600, cat: 'transport', kind: 'expense', need: 'need', item: '', wallet: 'w-bank', note: 'مواصلات عامة' },
+      { id: uid('ex'), date: d(5), title: 'مواصلات', amount: 600, cat: 'transport', kind: 'expense', need: 'need', item: 'بنزين', wallet: 'w-bank', note: 'مواصلات عامة' },
       { id: uid('ex'), date: d(6), title: 'أكل بيت', amount: 2200, cat: 'food', kind: 'expense', need: 'need', item: 'بقالة', wallet: 'w-bank', note: '' },
       { id: uid('ex'), date: d(7), title: 'إنترنت منزلي', amount: 350, cat: 'net', kind: 'expense', need: 'need', item: '', wallet: 'w-bank', note: '' },
-      { id: uid('ex'), date: d(4), title: 'مكافأة الشهر', amount: 2000, cat: 'other', kind: 'bonus', need: 'normal', item: '', wallet: 'w-bank', note: '' }
+      { id: uid('ex'), date: d(4), title: 'مكافأة الشهر', amount: 2000, cat: 'other', kind: 'bonus', need: 'normal', item: '', wallet: 'w-bank', note: '' },
+      { id: uid('ex'), date: d(9), title: 'خروجة مع الأصحاب', amount: 350, cat: 'fun', kind: 'expense', need: 'extra', item: 'قهوة', wallet: 'w-cash', note: '' }
     ];
     state.transactions = [
       { id: uid('tr'), date: d(2), name: 'مكتبة النور - بيع ملازم', cost: 0, collected: 650, wallet: 'w-bank', note: 'دفعة 50 ملزمة' },

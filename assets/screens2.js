@@ -257,7 +257,7 @@
     var rows = [];
     S.state.expenses.forEach(function (e) {
       if (S.ymOf(e.date) !== m) return;
-      rows.push({ d: e.date, t: e.kind === 'bonus' ? 'دخل' : 'مصروف', icn: 'receipt', txt: e.title, amt: e.kind === 'bonus' ? (+e.amount || 0) : -(+e.amount || 0), cls: e.kind === 'bonus' ? 'pos' : 'neg' });
+      rows.push({ d: e.date, t: e.kind === 'bonus' ? 'دخل' : 'مصروف', icn: (window.Screens._catIconName && window.Screens._catIconName(e.cat)) || 'receipt', txt: e.title, amt: e.kind === 'bonus' ? (+e.amount || 0) : -(+e.amount || 0), cls: e.kind === 'bonus' ? 'pos' : 'neg' });
     });
     S.state.extra.forEach(function (e) { if (S.ymOf(e.date) === m) rows.push({ d: e.date, t: 'إضافي', icn: 'bolt', txt: (e.note || 'شغل إضافي'), amt: S.extraAmt(e), cls: 'pos' }); });
     S.state.shopping.forEach(function (e) { if (S.ymOf(e.date) === m) rows.push({ d: e.date, t: 'تسوق', icn: 'bag', txt: e.item, amt: -(+e.price || 0), cls: '' }); });
@@ -318,7 +318,7 @@
       html += '<div class="list">' + comp.map(function (r) {
         var b = budgets.filter(function (x) { return x.cat.id === r.cat.id; })[0];
         var pctTxt = r.prev > 0 ? (r.diff >= 0 ? '+' : '−') + Math.round(Math.abs(r.pct) * 100) + '%' : (r.cur > 0 ? 'جديد' : '—');
-        return '<div class="row" style="padding:9px 0"><span class="emo">' + r.cat.emoji + '</span>' +
+        return '<div class="row" style="padding:9px 0"><span class="emo cat" style="background:' + r.cat.color + '1a;color:' + r.cat.color + '">' + ic((window.Screens._catIconName || function () { return 'tag'; })(r.cat.id)) + '</span>' +
           '<span class="mid"><span class="nm">' + esc(r.cat.name) + (b && b.state === 'over' ? ' <span class="tag" style="color:#d9483f;border-color:#f0cdc9;background:#fdf1f0">تجاوز الميزانية</span>' : '') + '</span>' +
           '<span class="meta">' + MN(r.cur) + ' بدل ' + MN(r.prev) + '</span>' +
           (b && b.budget > 0 ? U.pbar(b.pct, b.state === 'over' ? '#d9483f' : b.state === 'warn' ? '#e8a33d' : '#1f9d57') : '') + '</span>' +
@@ -392,7 +392,7 @@
       rows.map(function (r) {
         return '<div style="padding:8px 0;border-bottom:1px solid #f4efe4">' +
           '<div style="display:flex;align-items:center;gap:8px">' +
-          '<span class="emo" style="width:34px;height:34px;flex-basis:34px;font-size:16px">' + r.c.emoji + '</span>' +
+          '<span class="emo cat" style="width:34px;height:34px;flex-basis:34px;background:' + r.c.color + '1a;color:' + r.c.color + '">' + ic((window.Screens._catIconName || function () { return 'tag'; })(r.c.id)) + '</span>' +
           '<span style="flex:1;font-weight:700;font-size:14px">' + esc(r.c.name) + '</span>' +
           '<input type="text" inputmode="numeric" data-b="' + r.c.id + '" value="' + (r.budget || '') + '" placeholder="بدون حد" style="width:88px;text-align:center;background:#faf7f0;border:1px solid #e9e2d2;border-radius:11px;padding:7px;font-size:13.5px">' +
           '</div>' +

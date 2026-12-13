@@ -180,6 +180,8 @@ a{color:var(--gold);text-decoration:none}
 @keyframes viewIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#view{animation:none}.sheet{animation:none}}
 .emo .ic{width:20px;height:20px;color:#8a7440;stroke-width:1.9}
+.row .emo.cat .ic{width:21px;height:21px;stroke-width:1.85}
+.row .emo.cat{border-radius:14px}
 .menu-item .emo .ic{color:var(--gold);width:21px;height:21px}
 .field.err input,.field.err select{border-color:var(--red)}
 .btn{

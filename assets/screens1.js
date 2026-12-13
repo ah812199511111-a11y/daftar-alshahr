@@ -6,6 +6,11 @@
   window.Screens = window.Screens || {};
 
   /* ---------- أدوات مشتركة ---------- */
+  var CAT_ICON = { home: 'home', food: 'fork', bills: 'receipt', transport: 'car', health: 'heart', net: 'wifi', edu: 'book', clothes: 'shirt', fun: 'play', gifts: 'gift', other: 'tag' };
+  function catIcon(id, cls) {
+    var c = S.cat(id);
+    return '<span class="emo cat ' + (cls || '') + '" style="background:' + c.color + '1a;color:' + c.color + '">' + ic(CAT_ICON[c.id] || 'tag') + '</span>';
+  }
   function catEmoji(id) { return S.cat(id).emoji; }
   function dt(v) { return '<span class="dt">' + esc(v || '') + '</span>'; }
   function tag(txt) { return '<span class="tag">' + esc(txt) + '</span>'; }
@@ -205,10 +210,10 @@
         if (e.item) tags.push(tag(e.item));
         if (e.rule) tags.push(tag('متكرر'));
         return '<div class="row">' +
-          '<span class="emo">' + catEmoji(e.cat) + '</span>' +
+          catIcon(e.cat) +
           '<span class="mid"><span class="nm">' + esc(e.title || 'مصروف') + '</span>' +
-          '<span class="meta">' + tags.join('') + ' · ' + dt(e.date) + '</span>' +
-          (e.note ? '<span class="meta">' + esc(e.note) + '</span>' : '') + '</span>' +
+          '<span class="meta">' + tags.join('') + '</span>' +
+          '<span class="meta muted">' + dt(e.date) + (e.note ? ' · ' + esc(e.note) : '') + '</span></span>' +
           '<span class="amt ' + (isBonus ? 'pos' : 'neg') + '">' + (isBonus ? '+' : '−') + MN(e.amount) + '</span>' +
           acts(e.id) + '</div>';
       }).join('') + '</div>';
@@ -575,7 +580,8 @@
       html += '<div class="list">' + list.map(function (s) {
         return '<div class="row"><span class="emo">' + ic('bag') + '</span><span class="mid">' +
           '<span class="nm">' + esc(s.item || 'مشترى') + '</span>' +
-          '<span class="meta">' + tag(S.cat(s.cat).name) + ' ' + dt(s.date) + (s.note ? ' · ' + esc(s.note) : '') + '</span></span>' +
+          '<span class="meta">' + tag(S.cat(s.cat).name) + '</span>' +
+          '<span class="meta muted">' + dt(s.date) + (s.note ? ' · ' + esc(s.note) : '') + '</span></span>' +
           '<span class="amt">' + MN(s.price) + '</span>' + acts(s.id) + '</div>';
       }).join('') + '</div>';
     }
@@ -609,5 +615,6 @@
   };
 
   /* مشترك مع الشاشات التانية */
-  window.Screens._helpers = { walletOptions: walletOptions, catOptions: catOptions, acts: acts, wire: wire, find: find, delFrom: delFrom, bar: bar, itemListHTML: itemListHTML };
+  window.Screens._catIconName = function (id) { return CAT_ICON[id] || 'tag'; };
+  window.Screens._helpers = { catIcon: catIcon, walletOptions: walletOptions, catOptions: catOptions, acts: acts, wire: wire, find: find, delFrom: delFrom, bar: bar, itemListHTML: itemListHTML };
 })();
