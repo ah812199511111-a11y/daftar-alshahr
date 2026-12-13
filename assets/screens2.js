@@ -294,6 +294,7 @@
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('chart') + ' ملخص عام</span></div>' +
       row2('إجمالي المصاريف الشخصية', -s.expTotal, 'neg') +
       row2('الشغل الإضافي', s.extraTotal, 'pos') +
+      (s.bonus > 0 ? row2('مكافآت ودخل إضافي', s.bonus, 'pos') : '') +
       row2('صافي أرباح المعاملات', s.profit, 'pos') +
       row2('التسوق (بدون خصم)', s.shop, '') +
       row2('أقساط الشهر', -s.instDue, 'neg') +
