@@ -65,7 +65,7 @@
       settings: {
         salary: 0, salaryDay: 1, currency: CFG.currencyDefault, accent: 'gold',
         carryOver: false, budgetsOn: true, hide: false, pinHash: null,
-        name: '', onboarded: false,
+        name: '', onboarded: false, pinSalt: null, bioId: null,
         notifLoans: false, loansTime: '09:00', notifDaily: false, dailyTime: '21:00',
         seeded: false
       },
@@ -363,8 +363,15 @@
   }
 
   /* ---------------- قفل PIN ---------------- */
-  function hashPin(pin) {
-    var s = 'daftar|' + pin;
+  function randSalt() {
+    var a = new Uint8Array(12);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+
+  function hashPin(pin, salt) {
+    var s = 'daftar|' + (salt || '') + '|' + pin;
     if (window.crypto && crypto.subtle) {
       return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
         return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
@@ -479,7 +486,7 @@
     summary: summary, catTotals: catTotals, catRows: catRows, needTotals: needTotals,
     budgetRows: budgetRows, compareRows: compareRows, itemRows: itemRows, itemSuggestions: itemSuggestions,
     monthsWithData: monthsWithData, walletBalance: walletBalance, instInfo: instInfo, goalInfo: goalInfo,
-    zakatInfo: zakatInfo, stepDate: stepDate, runRecurring: runRecurring, hashPin: hashPin,
+    zakatInfo: zakatInfo, stepDate: stepDate, runRecurring: runRecurring, hashPin: hashPin, randSalt: randSalt,
     exportJSON: exportJSON, importJSON: importJSON, csvFor: csvFor
   };
 })();

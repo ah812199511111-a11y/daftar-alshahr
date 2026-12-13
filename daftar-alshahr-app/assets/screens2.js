@@ -63,7 +63,7 @@
 
     html += '<div class="big"><div class="lbl">رصيد ' + esc(w.name) + '</div>' +
       '<div class="num">' + MN(bal) + ' <small>' + esc(S.state.settings.currency) + '</small></div>' +
-      '<span class="pill">بيتحسب من العمليات المسجلة</span><span class="art">' + w.emoji + '</span></div>';
+      '<span class="pill">بيتحسب من العمليات المسجلة</span><span class="art" style="color:var(--gold)">' + ic('wallet') + '</span></div>';
 
     html += '<div style="display:flex;gap:8px;margin:10px 0">' +
       '<button class="btn" type="button" data-act="tx" style="margin:0;padding:11px;font-size:14px">إيداع / سحب</button>' +
@@ -396,7 +396,7 @@
           '<span style="flex:1;font-weight:700;font-size:14px">' + esc(r.c.name) + '</span>' +
           '<input type="text" inputmode="numeric" data-b="' + r.c.id + '" value="' + (r.budget || '') + '" placeholder="بدون حد" style="width:88px;text-align:center;background:#faf7f0;border:1px solid #e9e2d2;border-radius:11px;padding:7px;font-size:13.5px">' +
           '</div>' +
-          (r.budget > 0 ? '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#6f6b62;margin-top:5px"><span>صرفت ' + MN(r.spent) + ' من ' + MN(r.budget) + '</span><span style="font-weight:800;color:' + (r.pct > 1 ? '#d9483f' : r.pct >= 0.8 ? '#e8a33d' : '#1f9d57') + '">' + Math.round(r.pct * 100) + '%</span></div>' + U.pbar(r.pct, r.pct > 1 ? '#d9483f' : r.pct >= 0.8 ? '#e8a33d' : '#1f9d57') : '') +
+          (r.budget > 0 ? '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#6f6b62;margin-top:5px"><span>اتصرف ' + MN(r.spent) + ' من ' + MN(r.budget) + '</span><span style="font-weight:800;color:' + (r.pct > 1 ? '#d9483f' : r.pct >= 0.8 ? '#e8a33d' : '#1f9d57') + '">' + Math.round(r.pct * 100) + '%</span></div>' + U.pbar(r.pct, r.pct > 1 ? '#d9483f' : r.pct >= 0.8 ? '#e8a33d' : '#1f9d57') : '') +
           '</div>';
       }).join('') + '</div>';
     return {
@@ -528,7 +528,7 @@
     var z = S.state.zakat;
     var info = S.zakatInfo();
     var html = backBar('حساب الزكاة');
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('moon') + ' النسخة</span></div>' +
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('moon') + ' الفلوس اللي معاك</span></div>' +
       zField('cash', 'فلوس (كاش + بنك)', z.cash) +
       zField('other', 'أصول تانية للتجارة', z.other) +
       '<div class="field"><label>الذهب بالجرام</label><input type="text" inputmode="decimal" id="z-gold" value="' + (z.gold || '') + '" placeholder="0"></div>' +
@@ -602,13 +602,10 @@
       }).join('') + '</select></div>' +
       '<button class="btn" type="button" id="saveMain">احفظ</button></div>';
 
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('gear') + ' لون التطبيق</span></div><div class="swatches">' +
-      Object.keys(ACCENTS).map(function (k) {
-        return '<button type="button" class="sw' + (st.accent === k ? ' on' : '') + '" data-ac="' + k + '" style="background:linear-gradient(140deg,' + ACCENTS[k].l + ',' + ACCENTS[k].g + ')"></button>';
-      }).join('') + '</div></div>';
-
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('lock') + ' القفل والقفل</span></div>' +
-      '<div class="sumrow"><span>قفل التطبيق</span><span class="v">' + (st.pinHash ? 'مقفول بكلمة سر' : 'مفتوح') + '</span></div>' +
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('lock') + ' القفل</span></div>' +
+      '<div class="sumrow"><span>قفل التطبيق</span><span class="v">' + (st.pinHash ? 'مقفول برقم سري' : 'مفتوح') + '</span></div>' +
+      '<div class="sumrow"><span>فتح بالبصمة / الوش</span><span class="v">' + (st.bioId ? 'مفعّل' : 'مقفول') + '</span></div>' +
+      '<button class="btn ghost" type="button" id="bioBtn" style="margin:2px 0 8px">' + (st.bioId ? 'إيقاف البصمة' : 'فعّل الفتح بالبصمة') + '</button>' +
       sw('hide', 'إخفاء كل المبالغ', 'تظهر •••• بدل الأرقام', st.hide) +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
       (st.pinHash
@@ -616,7 +613,7 @@
           '<button class="btn ghost" type="button" id="pinOff" style="margin:0;flex:1">إيقاف القفل</button>'
         : '<button class="btn ghost" type="button" id="pinOn" style="margin:0;flex:1">قفل التطبيق بكلمة سر</button>') +
       '</div>' +
-      '<div class="hint">كلمة السر مطلوبة كل ما تفتح التطبيق. لو نسيتها، الحل الوحيد مسح النسخة والبدء من جديد.</div></div>';
+      '<div class="hint">الرقم السري مطلوب كل ما تفتح التطبيق (أو البصمة). لو نسيته، الحل الوحيد مسح البيانات والبدء من جديد.</div></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('target') + ' حد الصرف</span></div>' +
       sw('budgetsOn', 'تنبيهات حد الصرف', 'أصفر عند ٨٠٪ وأحمر عند التجاوز', st.budgetsOn) +
@@ -629,7 +626,7 @@
       (st.notifDaily ? '<div class="field" style="margin-top:8px"><label>وقت التذكير</label><input type="time" id="s-dtime" value="' + esc(st.dailyTime || '21:00') + '"></div>' : '') +
       '<div class="hint">التنبيهات دي جوه التطبيق. من غير سيرفر مفيش إشعارات وانت بره التطبيق.</div></div>';
 
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('down') + ' النسخة</span></div>' +
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('down') + ' نسخة احتياطية</span></div>' +
       '<button class="btn ghost" type="button" id="expJson" style="margin-bottom:8px">تصدير نسخة احتياطية (JSON)</button>' +
       '<button class="btn ghost" type="button" id="impJson" style="margin-bottom:8px">استيراد نسخة</button>' +
       '<input type="file" id="impFile" accept="application/json,.json" hidden>' +
@@ -639,7 +636,7 @@
       '<div class="sumrow"><span>الاسم</span><span class="v">' + esc(window.CFG.name) + (window.CFG.mark ? ' ' + esc(window.CFG.mark) : '') + '</span></div>' +
       '<div class="sumrow"><span>الإصدار</span><span class="v">' + esc(window.CFG.version) + '</span></div>' +
       '<div class="sumrow"><span>التخزين</span><span class="v">على جهازك بس</span></div>' +
-      '<div class="note-box" style="margin-top:10px">بياناتك مش بتطلع من الموبايل. لو مسحت التطبيق من غير نسخة احتياطية، النسخة تروح.</div></div>';
+      '<div class="note-box" style="margin-top:10px">بياناتك مش بتطلع من الموبايل. لو مسحت التطبيق من غير نسخة احتياطية، البيانات تروح.</div></div>';
 
     function sw(key, label, sub, on) {
       return '<div class="switch"><div class="lab">' + esc(label) + '<small>' + esc(sub) + '</small></div>' +
@@ -658,9 +655,6 @@
           st.currency = root.querySelector('#s-cur').value.replace(/\u200F/g, '');
           S.save(); U.toast('اتحفظ'); U.render();
         };
-        root.querySelectorAll('[data-ac]').forEach(function (b) {
-          b.onclick = function () { st.accent = b.dataset.ac; S.save(); U.applyTheme(); U.render(); };
-        });
         root.querySelectorAll('[data-sw]').forEach(function (b) {
           b.onclick = function () {
             var k = b.dataset.sw;
@@ -671,6 +665,7 @@
         var lt = root.querySelector('#s-ltime'); if (lt) lt.onchange = function () { st.loansTime = lt.value; S.save(); };
         var dt = root.querySelector('#s-dtime'); if (dt) dt.onchange = function () { st.dailyTime = dt.value; S.save(); };
         var pOn = root.querySelector('#pinOn'); if (pOn) pOn.onclick = function () { pinOnSheet(); };
+        var bB = root.querySelector('#bioBtn'); if (bB) bB.onclick = function () { toggleBio(); };
         var pCh = root.querySelector('#pinChange'); if (pCh) pCh.onclick = function () { pinChangeSheet(); };
         var pOf = root.querySelector('#pinOff'); if (pOf) pOf.onclick = function () { pinOffSheet(); };
         root.querySelector('#expJson').onclick = function () {
@@ -679,7 +674,7 @@
           a.href = URL.createObjectURL(blob);
           a.download = 'daftar-alshahr-backup-' + S.todayISO() + '.json';
           document.body.appendChild(a); a.click(); a.remove();
-          U.toast('اتنزّلت النسخة');
+          U.toast('اتنزّلت النسخة الاحتياطية');
         };
         root.querySelector('#impJson').onclick = function () { root.querySelector('#impFile').click(); };
         root.querySelector('#impFile').onchange = function (e) {
@@ -703,16 +698,18 @@
 
   function pinOnSheet() {
     U.formSheet({
-      title: 'كلمة سر للتطبيق',
+      title: 'رقم سري للتطبيق',
       fields: [
-        { key: 'pin', label: 'كلمة السر (٤ حروف أو أرقام على الأقل)', type: 'text', required: true },
-        { key: 'pin2', label: 'تأكيد كلمة السر', type: 'text', required: true }
+        { key: 'pin', label: 'رقم سري من ٥ أرقام', type: 'text', required: true },
+        { key: 'pin2', label: 'تأكيد الرقم', type: 'text', required: true }
       ],
       onSubmit: function (v) {
-        if (String(v.pin).length < 4) { U.toast('٤ حروف أو أرقام على الأقل'); return false; }
-        if (String(v.pin) !== String(v.pin2)) { U.toast('الكلمتين مش زي بعض'); return false; }
-        S.hashPin(String(v.pin)).then(function (h) {
-          S.state.settings.pinHash = h; S.save(); U.closeSheet(); U.toast('اتقفل التطبيق'); U.render();
+        if (!/^[0-9]{5}$/.test(String(v.pin))) { U.toast('الرقم السري ٥ أرقام'); return false; }
+        if (String(v.pin) !== String(v.pin2)) { U.toast('الرقمين مش زي بعض'); return false; }
+        var salt = S.state.settings.pinSalt || S.randSalt();
+        S.hashPin(String(v.pin), salt).then(function (h) {
+          S.state.settings.pinSalt = salt; S.state.settings.pinHash = h; S.save();
+          U.closeSheet(); U.toast('اتقفل التطبيق'); U.render();
         });
         return false;
       }
@@ -722,20 +719,21 @@
   function pinChangeSheet() {
     var st = S.state.settings;
     U.formSheet({
-      title: 'تغيير كلمة السر',
+      title: 'غيّر الرقم السري',
       fields: [
-        { key: 'old', label: 'كلمة السر الحالية', type: 'text', required: true },
-        { key: 'pin', label: 'كلمة السر الجديدة', type: 'text', required: true },
-        { key: 'pin2', label: 'تأكيد الجديدة', type: 'text', required: true }
+        { key: 'old', label: 'الرقم السري الحالي', type: 'text', required: true },
+        { key: 'pin', label: 'الرقم السري الجديد', type: 'text', required: true },
+        { key: 'pin2', label: 'تأكيد الجديد', type: 'text', required: true }
       ],
       submitLabel: 'غيّر',
       onSubmit: function (v) {
-        if (String(v.pin).length < 4) { U.toast('٤ حروف أو أرقام على الأقل'); return false; }
-        if (String(v.pin) !== String(v.pin2)) { U.toast('الكلمتين مش زي بعض'); return false; }
-        S.hashPin(String(v.old)).then(function (h) {
-          if (h !== st.pinHash) { U.toast('كلمة السر الحالية غلط'); return; }
-          S.hashPin(String(v.pin)).then(function (n) {
-            st.pinHash = n; S.save(); U.closeSheet(); U.toast('اتغيرت كلمة السر'); U.render();
+        if (!/^[0-9]{5}$/.test(String(v.pin))) { U.toast('الرقم السري ٥ أرقام'); return false; }
+        if (String(v.pin) !== String(v.pin2)) { U.toast('الرقمين مش زي بعض'); return false; }
+        S.hashPin(String(v.old), st.pinSalt).then(function (h) {
+          if (h !== st.pinHash) { U.toast('الرقم السري غلط'); return; }
+          var salt = S.randSalt();
+          S.hashPin(String(v.pin), salt).then(function (n) {
+            st.pinSalt = salt; st.pinHash = n; S.save(); U.closeSheet(); U.toast('اتغير الرقم السري'); U.render();
           });
         });
         return false;
@@ -747,11 +745,11 @@
     var st = S.state.settings;
     U.formSheet({
       title: 'إيقاف القفل',
-      fields: [{ key: 'old', label: 'اكتب كلمة السر الحالية', type: 'text', required: true }],
+      fields: [{ key: 'old', label: 'اكتب الرقم السري الحالي', type: 'text', required: true }],
       submitLabel: 'إيقاف القفل',
       onSubmit: function (v) {
-        S.hashPin(String(v.old)).then(function (h) {
-          if (h !== st.pinHash) { U.toast('كلمة السر غلط'); return; }
+        S.hashPin(String(v.old), st.pinSalt).then(function (h) {
+          if (h !== st.pinHash) { U.toast('الرقم السري غلط'); return; }
           st.pinHash = null; S.save(); U.closeSheet(); U.toast('اتوقف القفل'); U.render();
         });
         return false;
@@ -759,4 +757,17 @@
     });
   }
 
+
+  function toggleBio() {
+    var st = S.state.settings;
+    if (st.bioId) {
+      st.bioId = null; S.save(); U.toast('اتوقف فتح البصمة'); U.render(); return;
+    }
+    if (!U.bioAvailable()) { U.toast('الجهاز أو المتصفح مش بيدعم البصمة'); return; }
+    U.bioEnroll().then(function (id) {
+      st.bioId = id; S.save(); U.toast('البصمة اتفعّلت'); U.render();
+    }).catch(function (e) {
+      U.toast(e && e.name === 'NotAllowedError' ? 'اتلغت العملية' : 'مش عارفين نفعل البصمة');
+    });
+  }
 })();

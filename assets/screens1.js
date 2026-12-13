@@ -270,7 +270,7 @@
     var fields = [
       { key: 'kind', label: 'النوع', type: 'select', value: ex.kind || 'expense', options: [{ v: 'expense', label: 'مصروف (يخصم من الراتب)' }, { v: 'bonus', label: 'دخل إضافي للشهر (مكافأة)' }] },
       { key: 'title', label: 'البيان', type: 'text', value: ex.title || '', required: true, placeholder: 'إيجار الشقة' },
-      { key: 'amount', label: 'المبلغ', type: 'amount', value: ex.amount == null ? '' : ex.amount, required: true, hintHTML: 'حاسبة جوه الخانة: <code>1200+300</code> أو <code>1500*2</code>' },
+      { key: 'amount', label: 'المبلغ', type: 'amount', value: ex.amount == null ? '' : ex.amount, required: true, hintHTML: 'تقدر تجمع: <code>300+200</code>' },
       { key: 'cat', label: 'الفئة', type: 'select', value: ex.cat || 'food', options: catOptions() },
       { key: 'need', label: 'ضروري / عادي / غير ضروري', type: 'select', value: ex.need || '', options: [{ v: '', label: 'تلقائي حسب الفئة' }, { v: 'need', label: 'ضروري' }, { v: 'normal', label: 'عادي' }, { v: 'extra', label: 'غير ضروري' }] },
       { key: 'item', label: 'الصنف (اختياري)', type: 'text', value: ex.item || '', list: 'itemList', placeholder: 'بقالة، بنزين، دوا…' },
@@ -451,7 +451,7 @@
       title: isNew ? 'إضافة معاملة' : 'عدّل معاملة',
       fields: [
         { key: 'name', label: 'اسم الصفقة / المحل', type: 'text', value: t.name || '', required: true, placeholder: 'بيع تليفون' },
-        { key: 'cost', label: 'المدفوع (التكلفة)', type: 'amount', value: t.cost == null ? '' : t.cost, hintHTML: 'حاسبة جوه الخانة: <code>1200+300</code>' },
+        { key: 'cost', label: 'المدفوع (التكلفة)', type: 'amount', value: t.cost == null ? '' : t.cost, hintHTML: 'تقدر تجمع: <code>300+200</code>' },
         { key: 'collected', label: 'المقبوض (البيع)', type: 'amount', value: t.collected == null ? '' : t.collected, hint: 'سيبه فاضي لو لسه متقبضش' },
         { key: 'date', label: 'التاريخ', type: 'date', value: t.date || S.todayISO() },
         { key: 'wallet', label: 'المحفظة', type: 'select', value: t.wallet || S.state.wallets[0].id, options: walletOptions() },
