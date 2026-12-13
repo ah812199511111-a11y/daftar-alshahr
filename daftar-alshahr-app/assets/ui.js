@@ -310,17 +310,14 @@
     teal: { g: '#0f766e', l: '#2aa79b', soft: '#e0f4f1' }
   };
   function applyTheme() {
-    var a = ACCENTS[S.state.settings.accent] || ACCENTS.gold;
-    var r = document.documentElement.style;
-    r.setProperty('--gold', a.g);
-    r.setProperty('--gold-l', a.l);
-    r.setProperty('--gold-soft', a.soft);
+    var th = S.state.settings.theme === 'night' ? 'night' : 'light';
+    document.documentElement.setAttribute('data-theme', th);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', a.g);
+    if (meta) meta.setAttribute('content', th === 'night' ? '#101418' : '#0f766e');
   }
 
   /* ---------------- شاشة القفل وشاشة الإعداد الأول ---------------- */
-  var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgGate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcbe5a"/><stop offset="1" stop-color="#a67c15"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#lgGate)"/><rect x="10" y="15" width="28" height="19" rx="5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M10 21h28" stroke="#fff" stroke-width="2.6"/><circle cx="31.5" cy="28" r="2.1" fill="#fff"/></svg>';
+  var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgGate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="logo-stop-1" stop-color="#12897f"/><stop offset="1" class="logo-stop-2" stop-color="#0b5f59"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#lgGate)"/><rect x="10" y="15" width="28" height="19" rx="5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M10 21h28" stroke="#fff" stroke-width="2.6"/><circle cx="31.5" cy="28" r="2.1" fill="#fff"/></svg>';
 
   function gateHead(sub) {
     return '<div class="gate-logo">' + LOGO + '</div>' +

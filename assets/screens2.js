@@ -602,6 +602,14 @@
       }).join('') + '</select></div>' +
       '<button class="btn" type="button" id="saveMain">احفظ</button></div>';
 
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('moon') + ' شكل التطبيق</span></div>' +
+      '<div class="theme-pick">' +
+      '<button type="button" class="theme-opt' + (st.theme !== 'night' ? ' on' : '') + '" data-theme-opt="light">' +
+      '<span class="pv pv-light"><i style="background:#0f766e"></i><i style="background:#15803d"></i><i style="background:#dc2626"></i></span>أخضر هادي</button>' +
+      '<button type="button" class="theme-opt' + (st.theme === 'night' ? ' on' : '') + '" data-theme-opt="night">' +
+      '<span class="pv pv-night" style="background:#1b222a;border-color:#26303a"><i style="background:#34d399"></i><i style="background:#fb7185"></i><i style="background:#9fb0be"></i></span>أسود ليلي</button>' +
+      '</div></div>';
+
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('lock') + ' القفل</span></div>' +
       '<div class="sumrow"><span>قفل التطبيق</span><span class="v">' + (st.pinHash ? 'مقفول برقم سري' : 'مفتوح') + '</span></div>' +
       '<div class="sumrow"><span>فتح بالبصمة / الوش</span><span class="v">' + (st.bioId ? 'مفعّل' : 'مقفول') + '</span></div>' +
@@ -666,6 +674,11 @@
         var dt = root.querySelector('#s-dtime'); if (dt) dt.onchange = function () { st.dailyTime = dt.value; S.save(); };
         var pOn = root.querySelector('#pinOn'); if (pOn) pOn.onclick = function () { pinOnSheet(); };
         var bB = root.querySelector('#bioBtn'); if (bB) bB.onclick = function () { toggleBio(); };
+        root.querySelectorAll('[data-theme-opt]').forEach(function (b) {
+          b.onclick = function () {
+            st.theme = b.dataset.themeOpt; S.save(); U.applyTheme(); U.render();
+          };
+        });
         var pCh = root.querySelector('#pinChange'); if (pCh) pCh.onclick = function () { pinChangeSheet(); };
         var pOf = root.querySelector('#pinOff'); if (pOf) pOf.onclick = function () { pinOffSheet(); };
         root.querySelector('#expJson').onclick = function () {

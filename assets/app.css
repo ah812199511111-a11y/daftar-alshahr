@@ -452,3 +452,117 @@ select,.field select,.gate-input select{appearance:none;-webkit-appearance:none;
 .bio-btn{background:linear-gradient(140deg,#3a352c,#241f14);box-shadow:0 6px 16px rgba(36,31,20,.28);margin-bottom:2px}
 .bio-btn .ic{color:#f0d98a}
 .toast{bottom:calc(104px + env(safe-area-inset-bottom));padding:9px 16px;font-size:13px;max-width:78vw;box-shadow:0 8px 22px rgba(36,31,20,.28)}
+
+/* =====================================================================
+   الثيمات: أخضر هادي (افتراضي) + ليلي بترولي.  المتغيرات هي اللي بتتغير،
+   وكل الألوان الثابتة القديمة اتعملها override في كل ثيم.
+   ===================================================================== */
+html[data-theme="light"]{
+  --bg:#f4f7f5; --bg2:#eef3f0; --card:#ffffff; --line:#e3e9e6;
+  --ink:#12312b; --mut:#6b7b78;
+  --gold:#0f766e; --gold-l:#0b5f59; --gold-soft:#e6f2ef;
+  --green:#15803d; --red:#dc2626; --blue:#4a6b7c; --pink:#9c5f6b;
+  --chip:#eef3f1;
+  --shadow:0 2px 10px rgba(18,49,43,.06);
+  --shadow-lg:0 8px 24px rgba(18,49,43,.12);
+}
+html[data-theme="night"]{
+  --bg:#101418; --bg2:#0b0f12; --card:#1b222a; --line:#26303a;
+  --ink:#f2f5f7; --mut:#9fb0be;
+  --gold:#34d399; --gold-l:#2bb584; --gold-soft:#17322c;
+  --green:#34d399; --red:#fb7185; --blue:#7fb3c8; --pink:#c98fa4;
+  --chip:#202833;
+  --shadow:0 2px 10px rgba(0,0,0,.35);
+  --shadow-lg:0 10px 26px rgba(0,0,0,.45);
+}
+
+/* ---------- أسطح الثيم الفاتح ---------- */
+html[data-theme="light"] body{background:linear-gradient(180deg,#f7faf8 0%,var(--bg) 40%,var(--bg2) 100%)}
+html[data-theme="light"] .top{background:linear-gradient(180deg,rgba(244,247,245,.98) 62%,rgba(244,247,245,.85) 100%);border-bottom-color:rgba(227,233,230,.8)}
+html[data-theme="light"] .big{background:linear-gradient(145deg,#ffffff 0%,#f1f7f5 60%,#e8f2ef 100%);border-color:#e3e9e6}
+html[data-theme="light"] .start-card{background:linear-gradient(150deg,#ffffff,#eff6f3);border-color:#e3e9e6}
+html[data-theme="light"] .totalcard{background:linear-gradient(140deg,#ffffff,#f0f6f4)}
+html[data-theme="light"] .sheet{background:#f7faf8}
+html[data-theme="light"] .tabs{background:rgba(255,255,255,.97);border-color:#e6ecea}
+html[data-theme="light"] .gate{background:linear-gradient(165deg,#f7fbf9 0%,#eef5f2 55%,#e6efec 100%)}
+html[data-theme="light"] .note-box{background:#eff6f3;border-color:#dbe8e4;color:#4d6360}
+html[data-theme="light"] .card.gold{background:linear-gradient(145deg,#ffffff,#eef6f3)}
+html[data-theme="light"] .fab{background:linear-gradient(140deg,#12968a,#0b5f59);box-shadow:0 6px 18px rgba(15,118,110,.32)}
+html[data-theme="light"] .btn{background:linear-gradient(140deg,#12897f,#0b5f59);box-shadow:0 4px 12px rgba(15,118,110,.22)}
+html[data-theme="light"] .bio-btn{background:linear-gradient(140deg,#173a35,#0b2422)}
+html[data-theme="light"] .bio-btn .ic{color:#7fe0c3}
+html[data-theme="light"] .month-pill,html[data-theme="light"] .hdr-back{background:#fff;border-color:var(--line)}
+html[data-theme="light"] .sheet h3 .sheet-close-btn{background:#eef3f1;border-color:var(--line)}
+html[data-theme="light"] .update-bar{background:linear-gradient(135deg,#12968a,#0b5f59)}
+
+/* ---------- أسطح الثيم الليلي ---------- */
+html[data-theme="night"] body{background:linear-gradient(180deg,#101418 0%,#0d1114 45%,#0b0f12 100%);color:var(--ink)}
+html[data-theme="night"] .top{background:linear-gradient(180deg,rgba(15,26,27,.98) 62%,rgba(15,26,27,.85) 100%);border-bottom-color:rgba(34,56,61,.9)}
+html[data-theme="night"] .card{background:var(--card);border-color:var(--line)}
+html[data-theme="night"] .big{background:linear-gradient(145deg,#1b222a 0%,#161c23 60%,#112023 100%);border-color:#26303a}
+html[data-theme="night"] .big .lbl{color:#9fb0be}
+html[data-theme="night"] .big .num{color:#34d399}
+html[data-theme="night"] .big .pill{background:#202833;border-color:#26303a;color:#9fb0be}
+html[data-theme="night"] .big .art{opacity:.18;color:#34d399}
+html[data-theme="night"] .start-card{background:linear-gradient(150deg,#17292d,#161c23);border-color:#26303a}
+html[data-theme="night"] .start-hello,html[data-theme="night"] .qrow .nm{color:#f2f5f7}
+html[data-theme="night"] .totalcard{background:linear-gradient(140deg,#1b222a,#161c23);border-color:#26303a}
+html[data-theme="night"] .sheet{background:#101d1f}
+html[data-theme="night"] .tabs{background:rgba(22,38,42,.97);border-color:#26303a}
+html[data-theme="night"] .tab{color:#7f929d}
+html[data-theme="night"] .tab .chip{background:#202833}
+html[data-theme="night"] .tab.on{color:#34d399}
+html[data-theme="night"] .tab.on .chip{background:#17322c;color:#34d399}
+html[data-theme="night"] .gate{background:linear-gradient(165deg,#101418 0%,#141a20 55%,#0b0f12 100%)}
+html[data-theme="night"] .gate-name,html[data-theme="night"] .gate-input,html[data-theme="night"] .gate-field label{color:#f2f5f7}
+html[data-theme="night"] .gate-input{background:#1b222a;border-color:#26303a}
+html[data-theme="night"] .gate-sub,html[data-theme="night"] .gate-note,html[data-theme="night"] .gate-link{color:#9fb0be}
+html[data-theme="night"] .gate-warn{background:#2a1a1e;border-color:#4a2a30;color:#f3b7bf}
+html[data-theme="night"] .btn{background:linear-gradient(140deg,#34d399,#1f9e73);color:#06201a;box-shadow:0 4px 12px rgba(52,211,153,.22)}
+html[data-theme="night"] .btn.ghost{background:#1b222a;color:#dce6ea;border-color:#26303a}
+html[data-theme="night"] .btn.danger{background:#1b222a;color:#fb7185;border-color:#4a2a30}
+html[data-theme="night"] .bio-btn{background:linear-gradient(140deg,#17322c,#0e1a18);color:#8fe6c9}
+html[data-theme="night"] .bio-btn .ic{color:#34d399}
+html[data-theme="night"] .fab{background:linear-gradient(140deg,#34d399,#1f9e73);color:#06201a;box-shadow:0 6px 18px rgba(52,211,153,.28)}
+html[data-theme="night"] .month-pill,html[data-theme="night"] .hdr-back{background:#1b222a;border-color:#26303a;color:#e6eef1}
+html[data-theme="night"] .brand-name,html[data-theme="night"] .hdr-title{color:#f2f5f7}
+html[data-theme="night"] .note-box{background:#17322c;border-color:#26303a;color:#a9d8cb}
+html[data-theme="night"] .card.gold{background:linear-gradient(145deg,#1b222a,#143033)}
+html[data-theme="night"] .field input,html[data-theme="night"] .field select,html[data-theme="night"] .field textarea{background:#161c23;border-color:#26303a;color:#f2f5f7}
+html[data-theme="night"] select,html[data-theme="night"] .field select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+html[data-theme="night"] .row{border-bottom-color:#232c35}
+html[data-theme="night"] .row .emo{background:#202833}
+html[data-theme="night"] .row .acts{color:#7f929d}
+html[data-theme="night"] .row .meta,html[data-theme="night"] .stat .cap,html[data-theme="night"] .muted,html[data-theme="night"] .empty,html[data-theme="night"] .leg .amt,html[data-theme="night"] .bar .mo,html[data-theme="night"] .bar .bv{color:#9fb0be}
+html[data-theme="night"] .ring{background:#1b222a}
+html[data-theme="night"] .menu-item{background:#1b222a;border-color:#26303a}
+html[data-theme="night"] .menu-item .emo{background:#17322c;color:#34d399}
+html[data-theme="night"] .menu-item .go{color:#5d747c}
+html[data-theme="night"] .tag{background:#17322c;border-color:#26303a;color:#8fe6c9}
+html[data-theme="night"] .prog{background:#232c35}
+html[data-theme="night"] .sumrow{border-bottom-color:#232c35}
+html[data-theme="night"] .sheet h3 .sheet-close-btn{background:#202833;border-color:#26303a;color:#dce6ea}
+html[data-theme="night"] .grab{background:#2b4247}
+html[data-theme="night"] .tbl th{color:#9fb0be}
+html[data-theme="night"] .tbl td{border-bottom-color:#232c35}
+html[data-theme="night"] .switch{border-bottom-color:#232c35}
+html[data-theme="night"] .daybadge{background:#17322c;color:#8fe6c9}
+html[data-theme="night"] .qrow{border-bottom-color:#232c35}
+html[data-theme="night"] .qrow .emo{background:#17322c;color:#34d399}
+html[data-theme="night"] .qrow > .ic{color:#4a6470}
+html[data-theme="night"] .bar .fill{background:linear-gradient(180deg,#34d399,#1f9e73)}
+html[data-theme="night"] .bar .fill.dim{background:#232c35}
+html[data-theme="night"] .toast{background:#1e3a3a;color:#e9f6f2}
+html[data-theme="night"] .update-bar{background:linear-gradient(135deg,#34d399,#1f9e73);color:#06201a}
+html[data-theme="night"] .sheet-back{background:rgba(0,0,0,.6)}
+html[data-theme="night"] .logo-stop-1{stop-color:#34d399}
+html[data-theme="night"] .logo-stop-2{stop-color:#1f9e73}
+
+/* مبدّل الثيم في الظبط */
+.theme-pick{display:flex;gap:10px}
+.theme-opt{flex:1;border:1.5px solid var(--line);border-radius:16px;padding:12px 10px;background:var(--card);text-align:center;font-weight:800;font-size:13.5px;color:var(--ink)}
+.theme-opt.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(15,118,110,.14)}
+.theme-opt .pv{height:34px;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px}
+.theme-opt .pv i{width:9px;height:9px;border-radius:50%;display:block}
+.pv-light{background:#f4f7f5;border:1px solid #e3e9e6}
+.pv-night{background:#1b222a;border:1px solid #26303a}
