@@ -298,15 +298,15 @@
       row2('التسوق (مش محسوب)', s.shop, '') +
       row2('أقساط الشهر', -s.instDue, 'neg') +
       row2('الراتب', s.salary, '') +
-      '<div class="sumrow" style="border-top:2px solid #efe8d8"><span style="font-weight:800">الصافي</span><span class="v ' + (s.remaining >= 0 ? 'pos' : 'neg') + '">' + MN(s.remaining) + '</span></div></div>';
+      '<div class="sumrow" style="border-top:2px solid #efe8d8"><span style="font-weight:800">الباقي</span><span class="v ' + (s.remaining >= 0 ? 'pos' : 'neg') + '">' + MN(s.remaining) + '</span></div></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('info') + ' ضروري / عادي / غير ضروري</span></div>' +
       '<div class="donut-wrap">' + U.donut([
-        { value: need.need, color: '#2f7d5b' },
-        { value: need.normal, color: '#b08a2e' },
-        { value: need.extra, color: '#b4552e' }
+        { value: need.need, color: '#15803d' },
+        { value: need.normal, color: '#6e8b9b' },
+        { value: need.extra, color: '#b5705a' }
       ]) + '<div class="legend">' +
-      [['ضروري', need.need, '#2f7d5b'], ['عادي', need.normal, '#b08a2e'], ['غير ضروري', need.extra, '#b4552e']].map(function (r) {
+      [['ضروري', need.need, '#15803d'], ['عادي', need.normal, '#6e8b9b'], ['غير ضروري', need.extra, '#b5705a']].map(function (r) {
         return '<div class="leg"><span class="dot" style="background:' + r[2] + '"></span>' +
           '<span class="pct">' + (needTotal > 0 ? Math.round((r[1] / needTotal) * 100) : 0) + '%</span>' +
           '<span class="nm">' + r[0] + '</span><span class="amt">' + MN(r[1]) + '</span></div>';
