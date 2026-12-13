@@ -454,9 +454,46 @@
         showLock();
       }
     });
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      navigator.serviceWorker.register('sw.js').catch(function () { });
+    watchUpdates();
+  }
+
+  /* ---------------- التحديثات ---------------- */
+  function showUpdateBar() {
+    if (document.getElementById('updateBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'updateBar';
+    bar.style.cssText = 'position:fixed;left:10px;right:10px;top:8px;z-index:200;display:flex;align-items:center;justify-content:space-between;gap:8px;' +
+      'background:linear-gradient(135deg,#d9b441,#b8901f);color:#fff;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;' +
+      'box-shadow:0 8px 22px rgba(184,144,31,.35);font-family:inherit;cursor:pointer';
+    bar.innerHTML = '<span>' + esc('في تحديث جديد — اضغط للتحديث') + '</span>' +
+      '<span style="background:rgba(255,255,255,.22);border-radius:9px;padding:5px 10px;font-size:12px">تحديث</span>';
+    bar.onclick = function () { location.reload(); };
+    document.body.appendChild(bar);
+    setTimeout(function () { if (bar.parentNode) bar.parentNode.removeChild(bar); }, 20000);
+  }
+
+  function watchUpdates() {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+    var reg = null, hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
+      reg = r;
+      if (r.update) r.update().catch(function () { });
+    }).catch(function () { });
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (hadCtl) showUpdateBar(); else hadCtl = true;
+    });
+    /* فحص النسخة: لو الملف اللي على السيرفر أحدث من اللي شغال */
+    function checkVer() {
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (d) {
+        if (d && d.version && d.version !== CFG.version) showUpdateBar();
+      }).catch(function () { });
     }
+    setTimeout(checkVer, 1200);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { if (reg && reg.update) reg.update().catch(function () { }); checkVer(); }
+    });
   }
 
   window.UI = {
