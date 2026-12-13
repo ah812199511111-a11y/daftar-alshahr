@@ -240,7 +240,7 @@
           var sg = r[2] === 'pos' ? '+' : r[2] === 'neg' ? '−' : '';
           return '<div class="sumrow"><span>' + esc(r[0]) + '</span><span class="v ' + r[2] + '">' + sg + MN(Math.abs(r[1])) + '</span></div>';
         }).join('') +
-        '<div class="sumrow" style="border-top:2px solid #efe8d8;margin-top:4px"><span style="font-weight:800">الصافي</span><span class="v ' + (s.remaining >= 0 ? 'pos' : 'neg') + '">' + MN(s.remaining) + '</span></div>' +
+        '<div class="sumrow" style="border-top:2px solid #efe8d8;margin-top:4px"><span style="font-weight:800">الباقي</span><span class="v ' + (s.remaining >= 0 ? 'pos' : 'neg') + '">' + MN(s.remaining) + '</span></div>' +
         '<button class="btn ghost" type="button" data-detail="' + m + '" style="margin-top:10px">عرض تفاصيل الشهر</button></div>';
     }).join('');
     return {
@@ -290,7 +290,7 @@
     html += '<div class="print-head" style="margin:8px 0 14px"><div style="font-weight:800;font-size:20px">' + esc(window.CFG.name) + ' ' + esc(window.CFG.mark || '') + '</div>' +
       '<div class="muted">أرقام ' + S.monthName(ym) + '</div></div>';
 
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('chart') + ' ملخص عام</span></div>' +
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('chart') + ' الملخص</span></div>' +
       row2('اللي صرفته على نفسك', -s.expTotal, 'neg') +
       row2('الشغل الإضافي', s.extraTotal, 'pos') +
       (s.bonus > 0 ? row2('مكافآت ودخل إضافي', s.bonus, 'pos') : '') +

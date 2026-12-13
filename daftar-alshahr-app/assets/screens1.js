@@ -118,9 +118,9 @@
     }
 
     html += '<div class="big">' +
-      '<div class="lbl">الرصيد المتبقي من الراتب</div>' +
+      '<div class="lbl">' + (hasRecords ? 'الرصيد المتبقي من الراتب' : 'راتبك الشهر ده') + '</div>' +
       '<div class="num">' + MN(sum.remaining) + ' <small>' + esc(S.state.settings.currency) + '</small></div>' +
-      '<span class="pill">الراتب: ' + MN(sum.salary) + ' ' + esc(S.state.settings.currency) + '</span>' +
+      (hasRecords ? '<span class="pill">الراتب: ' + MN(sum.salary) + ' ' + esc(S.state.settings.currency) + '</span>' : '') +
       (sum.carry ? '<span class="pill" style="margin-inline-start:6px">مرحّل: ' + MN(sum.carry) + '</span>' : '') +
       '<span class="art" style="color:var(--gold)">' + ic('wallet') + '</span></div>';
 
