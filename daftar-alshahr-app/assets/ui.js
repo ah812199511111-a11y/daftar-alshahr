@@ -56,17 +56,23 @@
   }
 
   var TITLES = {
+    expenses: 'المصاريف', transactions: 'المعاملات', loans: 'السلف', extra: 'الإضافي', shopping: 'التسوق', more: 'المزيد',
     bank: 'البنك والأقساط', statement: 'كشف الشهر', report: 'الأرقام', settings: 'الظبط',
     budgets: 'حد الصرف', recurring: 'المتكرر', goals: 'أهداف التوفير', zakat: 'حساب الزكاة'
   };
+  var INNER = { bank: 1, statement: 1, report: 1, settings: 1, budgets: 1, recurring: 1, goals: 1, zakat: 1 };
 
   function renderHeader() {
-    var inner = !!TITLES[ui.tab];
+    var isHome = ui.tab === 'home';
+    var inner = !!INNER[ui.tab];
     var hb = $('hdrBack');
-    if (hb) { hb.hidden = !inner; hb.onclick = back; }
-    var bb = $('brandBox'); if (bb) bb.hidden = inner;
+    if (hb) {
+      hb.hidden = isHome;
+      hb.onclick = inner ? back : function () { go('home'); };
+    }
+    var bb = $('brandBox'); if (bb) bb.hidden = !isHome;
     var ht = $('hdrTitle');
-    if (ht) { ht.hidden = !inner; ht.textContent = inner ? TITLES[ui.tab] : ''; }
+    if (ht) { ht.hidden = isHome; ht.textContent = isHome ? '' : (TITLES[ui.tab] || ''); }
     $('brandName').textContent = CFG.name;
     var mk = $('brandMark');
     if (mk) { mk.textContent = CFG.mark || ''; mk.hidden = !CFG.mark; }
@@ -128,6 +134,7 @@
     ui.sheetOn = false;
     document.body.style.overflow = '';
     $('sheet').innerHTML = '';
+    if (typeof maybeReload === 'function') setTimeout(maybeReload, 700);
   }
   function confirmSheet(o) {
     openSheet({
@@ -534,21 +541,20 @@
     });
     resetIdle();
     watchUpdates();
+    setInterval(maybeReload, 15000);
   }
 
   /* ---------------- التحديثات ---------------- */
-  function showUpdateBar() {
-    if (document.getElementById('updateBar')) return;
-    var bar = document.createElement('div');
-    bar.id = 'updateBar';
-    bar.style.cssText = 'position:fixed;left:10px;right:10px;top:8px;z-index:200;display:flex;align-items:center;justify-content:space-between;gap:8px;' +
-      'background:linear-gradient(135deg,#d9b441,#b8901f);color:#fff;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;' +
-      'box-shadow:0 8px 22px rgba(184,144,31,.35);font-family:inherit;cursor:pointer';
-    bar.innerHTML = '<span>' + esc('في تحديث جديد — اضغط للتحديث') + '</span>' +
-      '<span style="background:rgba(255,255,255,.22);border-radius:9px;padding:5px 10px;font-size:12px">تحديث</span>';
-    bar.onclick = function () { location.reload(); };
-    document.body.appendChild(bar);
-    setTimeout(function () { if (bar.parentNode) bar.parentNode.removeChild(bar); }, 20000);
+  var pendingUpdate = false, reloaded = false;
+
+  function maybeReload() {
+    if (!pendingUpdate || reloaded) return;
+    if (ui.sheetOn) return;                                   /* مفيش شيت مفتوح */
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;   /* مفيش كتابة جارية */
+    if (document.getElementById('lockScreen') || document.getElementById('gateSetup')) return;
+    reloaded = true;
+    setTimeout(function () { location.reload(); }, 500);
   }
 
   function watchUpdates() {
@@ -559,14 +565,14 @@
       if (r.update) r.update().catch(function () { });
     }).catch(function () { });
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (hadCtl) showUpdateBar(); else hadCtl = true;
+      if (hadCtl) { pendingUpdate = true; maybeReload(); } else hadCtl = true;
     });
     /* فحص النسخة: لو الملف اللي على السيرفر أحدث من اللي شغال */
     function checkVer() {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
         return r.ok ? r.json() : null;
       }).then(function (d) {
-        if (d && d.version && d.version !== CFG.version) showUpdateBar();
+        if (d && d.version && d.version !== CFG.version) { pendingUpdate = true; maybeReload(); }
       }).catch(function () { });
     }
     setTimeout(checkVer, 1200);
