@@ -59,6 +59,18 @@
   ];
   var NEED = { need: { label: 'ضروري', color: '#15803d' }, normal: { label: 'عادي', color: '#6e8b9b' }, extra: { label: 'غير ضروري', color: '#b5705a' } };
 
+
+  /* ألوان الفئات بتتبع الثيم: نفس الدرجات، بس أوضح في الليلي */
+  var CAT_PAL = {
+    light: { home: '#2f8f83', food: '#b5705a', bills: '#6e9b7e', transport: '#6e8b9b', health: '#8a7597', net: '#7fa0a8', edu: '#7089a8', clothes: '#b0808f', fun: '#a9946a', gifts: '#8f7fa8', other: '#8c8c86' },
+    night: { home: '#4dc0b0', food: '#d08b72', bills: '#8fc4a2', transport: '#8aa8bd', health: '#a892b8', net: '#93bcc4', edu: '#8fa6c6', clothes: '#c99cb0', fun: '#c6b183', gifts: '#a894c4', other: '#a3a39c' }
+  };
+  function applyCatPalette(theme) {
+    var pal = CAT_PAL[theme === 'night' ? 'night' : 'light'];
+    state.cats.forEach(function (c) { if (pal[c.id]) c.color = pal[c.id]; });
+    save();
+  }
+
   function blank() {
     return {
       v: 1,

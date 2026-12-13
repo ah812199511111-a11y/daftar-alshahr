@@ -174,7 +174,7 @@
           return '<div class="row" style="padding:8px 0"><span class="emo cat" style="background:' + r.cat.color + '1a;color:' + r.cat.color + '">' + ic((window.Screens._catIconName || function () { return 'tag'; })(r.cat.id)) + '</span><span class="mid">' +
             '<span class="nm">' + esc(r.cat.name) + ' ' + (r.state === 'over' ? '<span class="tag" style="color:#d9483f;border-color:#f0cdc9;background:#fdf1f0">تجاوزت</span>' : '<span class="tag">قربت</span>') + '</span>' +
             '<span class="meta">' + MN(r.spent) + ' من ' + MN(r.budget) + '</span>' +
-            U.pbar(r.pct, r.state === 'over' ? '#d9483f' : r.state === 'warn' ? '#e8a33d' : '#1f9d57') + '</span>' +
+            U.pbar(r.pct, r.state === 'over' ? '#d9483f' : r.state === 'warn' ? '#d97706' : '#1f9d57') + '</span>' +
             '<span class="amt ' + (r.state === 'over' ? 'neg' : '') + '">' + Math.round(r.pct * 100) + '%</span></div>';
         }).join('') +
         '<button class="btn ghost" id="goBudgets" type="button" style="margin-top:10px">حد الصرف</button></div>';
@@ -212,7 +212,7 @@
     return '<div class="stat"><div class="ring" style="--c:' + color + '">' + MN(val) + '</div><div class="cap">' + cap + '</div></div>';
   }
   function bar(pct, st) {
-    var c = st === 'over' ? '#d9483f' : st === 'warn' ? '#e8a33d' : '#1f9d57';
+    var c = st === 'over' ? '#d9483f' : st === 'warn' ? '#d97706' : '#1f9d57';
     return '<span class="prog" style="display:block"><i style="width:' + Math.min(100, Math.round(pct * 100)) + '%;background:' + c + '"></i></span>';
   }
 

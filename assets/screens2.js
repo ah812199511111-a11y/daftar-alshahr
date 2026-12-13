@@ -286,6 +286,8 @@
     var items = S.itemRows(ym);
     var budgets = S.budgetRows(ym);
 
+    var NIGHT = document.documentElement.getAttribute('data-theme') === 'night';
+    var NC = NIGHT ? { need: '#34d399', normal: '#9fb0be', extra: '#fb7185' } : { need: '#15803d', normal: '#6e8b9b', extra: '#b5705a' };
     var html = backBar('الأرقام', S.monthName(ym));
     html += '<div class="print-head" style="margin:8px 0 14px"><div style="font-weight:800;font-size:20px">' + esc(window.CFG.name) + ' ' + esc(window.CFG.mark || '') + '</div>' +
       '<div class="muted">أرقام ' + S.monthName(ym) + '</div></div>';
@@ -302,11 +304,11 @@
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('info') + ' ضروري / عادي / غير ضروري</span></div>' +
       '<div class="donut-wrap">' + U.donut([
-        { value: need.need, color: '#15803d' },
-        { value: need.normal, color: '#6e8b9b' },
-        { value: need.extra, color: '#b5705a' }
+        { value: need.need, color: NC.need },
+        { value: need.normal, color: NC.normal },
+        { value: need.extra, color: NC.extra }
       ]) + '<div class="legend">' +
-      [['ضروري', need.need, '#15803d'], ['عادي', need.normal, '#6e8b9b'], ['غير ضروري', need.extra, '#b5705a']].map(function (r) {
+      [['ضروري', need.need, NC.need], ['عادي', need.normal, NC.normal], ['غير ضروري', need.extra, NC.extra]].map(function (r) {
         return '<div class="leg"><span class="dot" style="background:' + r[2] + '"></span>' +
           '<span class="pct">' + (needTotal > 0 ? Math.round((r[1] / needTotal) * 100) : 0) + '%</span>' +
           '<span class="nm">' + r[0] + '</span><span class="amt">' + MN(r[1]) + '</span></div>';
@@ -321,7 +323,7 @@
         return '<div class="row" style="padding:9px 0"><span class="emo cat" style="background:' + r.cat.color + '1a;color:' + r.cat.color + '">' + ic((window.Screens._catIconName || function () { return 'tag'; })(r.cat.id)) + '</span>' +
           '<span class="mid"><span class="nm">' + esc(r.cat.name) + (b && b.state === 'over' ? ' <span class="tag" style="color:#d9483f;border-color:#f0cdc9;background:#fdf1f0">تجاوز حد الصرف</span>' : '') + '</span>' +
           '<span class="meta">' + MN(r.cur) + ' بدل ' + MN(r.prev) + '</span>' +
-          (b && b.budget > 0 ? U.pbar(b.pct, b.state === 'over' ? '#d9483f' : b.state === 'warn' ? '#e8a33d' : '#1f9d57') : '') + '</span>' +
+          (b && b.budget > 0 ? U.pbar(b.pct, b.state === 'over' ? '#d9483f' : b.state === 'warn' ? '#d97706' : '#1f9d57') : '') + '</span>' +
           '<span class="amt ' + (r.diff > 0 ? 'neg' : r.diff < 0 ? 'pos' : 'muted') + '" style="font-size:13px">' + pctTxt + '</span></div>';
       }).join('') + '</div>';
     }
@@ -396,7 +398,7 @@
           '<span style="flex:1;font-weight:700;font-size:14px">' + esc(r.c.name) + '</span>' +
           '<input type="text" inputmode="numeric" data-b="' + r.c.id + '" value="' + (r.budget || '') + '" placeholder="بدون حد" style="width:88px;text-align:center;background:#faf7f0;border:1px solid #e9e2d2;border-radius:11px;padding:7px;font-size:13.5px">' +
           '</div>' +
-          (r.budget > 0 ? '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#6f6b62;margin-top:5px"><span>اتصرف ' + MN(r.spent) + ' من ' + MN(r.budget) + '</span><span style="font-weight:800;color:' + (r.pct > 1 ? '#d9483f' : r.pct >= 0.8 ? '#e8a33d' : '#1f9d57') + '">' + Math.round(r.pct * 100) + '%</span></div>' + U.pbar(r.pct, r.pct > 1 ? '#d9483f' : r.pct >= 0.8 ? '#e8a33d' : '#1f9d57') : '') +
+          (r.budget > 0 ? '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#6f6b62;margin-top:5px"><span>اتصرف ' + MN(r.spent) + ' من ' + MN(r.budget) + '</span><span style="font-weight:800;color:' + (r.pct > 1 ? '#d9483f' : r.pct >= 0.8 ? '#d97706' : '#1f9d57') + '">' + Math.round(r.pct * 100) + '%</span></div>' + U.pbar(r.pct, r.pct > 1 ? '#d9483f' : r.pct >= 0.8 ? '#d97706' : '#1f9d57') : '') +
           '</div>';
       }).join('') + '</div>';
     return {
@@ -581,7 +583,7 @@
 
   /* ================= الظبط ================= */
   var ACCENTS = {
-    gold: { g: '#b8901f', l: '#d9b441', soft: '#f7edcf' },
+    gold: { g: 'var(--gold)', l: 'var(--gold)', soft: '#f7edcf' },
     green: { g: '#1f8a5b', l: '#34b37b', soft: '#e5f5ec' },
     blue: { g: '#2563eb', l: '#4f8ef7', soft: '#e6eefc' },
     rose: { g: '#c2337a', l: '#e0568f', soft: '#fbe7f0' },

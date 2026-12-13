@@ -309,7 +309,7 @@
 
   /* ---------------- اللون ---------------- */
   var ACCENTS = {
-    gold: { g: '#b8901f', l: '#d9b441', soft: '#f7edcf' },
+    gold: { g: 'var(--gold)', l: 'var(--gold)', soft: '#f7edcf' },
     green: { g: '#1f8a5b', l: '#34b37b', soft: '#e5f5ec' },
     blue: { g: '#2563eb', l: '#4f8ef7', soft: '#e6eefc' },
     rose: { g: '#c2337a', l: '#e0568f', soft: '#fbe7f0' },
@@ -319,6 +319,7 @@
   function applyTheme() {
     var th = S.state.settings.theme === 'night' ? 'night' : 'light';
     document.documentElement.setAttribute('data-theme', th);
+    if (S.applyCatPalette) S.applyCatPalette(th);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', th === 'night' ? '#101418' : '#0f766e');
   }

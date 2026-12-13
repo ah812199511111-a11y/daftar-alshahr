@@ -280,14 +280,14 @@ a{color:var(--gold);text-decoration:none}
 .gate-logo{width:74px;height:74px;border-radius:22px;overflow:hidden;box-shadow:0 10px 26px rgba(184,144,31,.26);margin-bottom:4px}
 .gate-logo svg{width:74px;height:74px;display:block}
 .gate-name{font-weight:800;font-size:23px;letter-spacing:-.3px;color:#2f2b24}
-.gate-mark{font-size:10.5px;font-weight:800;letter-spacing:3.4px;color:#b8901f;margin-top:-3px}
+.gate-mark{font-size:10.5px;font-weight:800;letter-spacing:3.4px;color:var(--gold);margin-top:-3px}
 .gate-sub{font-size:13px;color:#6f6b62;margin:6px 0 2px}
 .gate-form{width:100%;margin-top:10px;text-align:start}
 .gate-field{margin-bottom:11px}
 .gate-field label{display:block;font-size:12px;font-weight:700;color:#5c574d;margin-bottom:5px}
 .gate-input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #e6ddc8;background:#fff;font-family:inherit;font-size:15px;color:#2f2b24;outline:none;transition:border-color .15s,box-shadow .15s}
 .gate-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,144,31,.13)}
-select.gate-input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#b8901f 50%),linear-gradient(135deg,#b8901f 50%,transparent 50%);background-position:calc(0% + 18px) 50%,calc(0% + 23px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+select.gate-input{appearance:none}
 #gatePass{text-align:center;letter-spacing:3px;font-size:17px;margin-top:10px}
 .gate-err{color:#d9483f;font-size:12.5px;min-height:17px;text-align:center;margin:2px 0}
 .gate .btn{width:100%;margin-top:2px}
@@ -509,7 +509,7 @@ html[data-theme="night"] .start-hello,html[data-theme="night"] .qrow .nm{color:#
 html[data-theme="night"] .totalcard{background:linear-gradient(140deg,#1b222a,#161c23);border-color:#26303a}
 html[data-theme="night"] .sheet{background:#101d1f}
 html[data-theme="night"] .tabs{background:rgba(22,38,42,.97);border-color:#26303a}
-html[data-theme="night"] .tab{color:#7f929d}
+html[data-theme="night"] .tab{color:#9fb0be}
 html[data-theme="night"] .tab .chip{background:#202833}
 html[data-theme="night"] .tab.on{color:#34d399}
 html[data-theme="night"] .tab.on .chip{background:#17322c;color:#34d399}
@@ -576,3 +576,14 @@ html[data-theme="night"] .qrow .meta,html[data-theme="night"] .row .meta{color:#
 html[data-theme="night"] .theme-opt{background:#1b222a;border-color:#26303a;color:#e8eff2}
 html[data-theme="night"] .theme-opt.on{border-color:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.16)}
 html[data-theme="night"] .hint,html[data-theme="night"] .field .hint{color:#9fb0be}
+
+/* سهم السلكت: مرة واحدة بس على الشمال، في كل الثيمين */
+select,.field select,.gate-input{
+  appearance:none!important;-webkit-appearance:none!important;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:left 14px center!important;background-size:14px 14px!important;
+  padding-inline-start:38px!important
+}
+html[data-theme="night"] select,html[data-theme="night"] .field select,html[data-theme="night"] .gate-input{
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important
+}

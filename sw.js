@@ -1,11 +1,11 @@
 /* دفتر الشهر — service worker: أوفلاين كامل + تحديث فوري */
-var CACHE = 'daftar-v6';
+var CACHE = 'daftar-v7';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/config.js', 'assets/store.js', 'assets/ui.js', 'assets/screens1.js', 'assets/screens2.js',
   'assets/app.css', 'assets/fonts.css',
   'assets/fonts/cairo-arabic-93eb79.woff2', 'assets/fonts/cairo-latin-e06377.woff2', 'assets/fonts/cairo-latin-ext-39475a.woff2',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.svg'
+  'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/apple-touch-icon-v2.png', 'icons/favicon-v2.svg'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
