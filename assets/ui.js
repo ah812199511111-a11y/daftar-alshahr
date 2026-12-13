@@ -144,6 +144,7 @@
     } else if (f.type === 'number') {
       out += '<input id="' + id + '" data-k="' + f.key + '" type="number" inputmode="decimal" step="' + (f.step || 'any') + '" value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '') + '">';
     } else if (f.type === 'amount') {
+      if (typeof v === 'number' && isFinite(v) && v !== 0) v = S.fmt(v);
       out += '<input id="' + id + '" data-k="' + f.key + '" type="text" inputmode="text" value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '0') + '" autocomplete="off">';
     } else {
       out += '<input id="' + id + '" data-k="' + f.key + '" type="text" value="' + esc(v) + '" placeholder="' + esc(f.placeholder || '') + '"' + (f.list ? ' list="' + f.list + '"' : '') + '>';

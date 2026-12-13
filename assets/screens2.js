@@ -594,10 +594,10 @@
     var st = S.state.settings;
     var html = backBar('الإعدادات');
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('wallet') + ' الراتب والشهر</span></div>' +
-      '<div class="field"><label>الراتب الشهري</label><input type="text" inputmode="decimal" id="s-salary" value="' + (st.salary || '') + '" placeholder="0"></div>' +
+      '<div class="field"><label>الراتب الشهري</label><input type="text" inputmode="decimal" id="s-salary" value="' + (st.salary ? S.fmt(st.salary) : '') + '" placeholder="0"></div>' +
       '<div class="field"><label>يوم تجديد الراتب</label><input type="number" id="s-day" value="' + (st.salaryDay || 1) + '" min="1" max="31"></div>' +
       '<div class="field"><label>العملة</label><select id="s-cur">' + window.CFG.currencies.map(function (c) {
-        return '<option' + (c === st.currency ? ' selected' : '') + '>' + esc(c) + '</option>';
+        return '<option value="' + esc(c) + '"' + (c === st.currency ? ' selected' : '') + '>\u200F' + esc(c) + '\u200F</option>';
       }).join('') + '</select></div>' +
       '<button class="btn" type="button" id="saveMain">حفظ الإعدادات</button></div>';
 
@@ -648,7 +648,7 @@
           var sal = S.parseAmount(root.querySelector('#s-salary').value);
           st.salary = isNaN(sal) ? 0 : sal;
           st.salaryDay = Math.min(31, Math.max(1, +root.querySelector('#s-day').value || 1));
-          st.currency = root.querySelector('#s-cur').value;
+          st.currency = root.querySelector('#s-cur').value.replace(/\u200F/g, '');
           S.save(); U.toast('اتحفظ'); U.render();
         };
         root.querySelectorAll('[data-ac]').forEach(function (b) {

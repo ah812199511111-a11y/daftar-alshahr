@@ -402,6 +402,8 @@
   }
 
   /* ---------------- بيانات تجريبية ---------------- */
+  function nextMonthDate(y, m, day) { var nm = m + 1, ny = y; if (nm > 12) { nm = 1; ny++; } return clampDate(ny, nm, day); }
+
   function seedDemo() {
     state = blank();
     var ym = nowYM(), p = ym.split('-'), y = +p[0], m = +p[1];
@@ -453,6 +455,10 @@
       { id: uid('bt'), date: d(5), kind: 'withdraw', amount: 2000, note: '', wallet: 'w-bank' },
       { id: uid('bt'), date: d(7), kind: 'deposit', amount: 1200, note: '', wallet: 'w-bank' }
     ];
+    state.recurring = [{
+      id: uid('rc'), type: 'expense', every: 'monthly', start: nextMonthDate(y, m, 2), next: nextMonthDate(y, m, 2), endDate: '', active: true,
+      tpl: { title: 'إيجار الشقة', amount: 3500, cat: 'home', need: 'need', item: '', wallet: 'w-bank', note: 'بيتسجل لوحده' }
+    }];
     state.goals = [{ id: uid('gl'), name: 'احتياطي ٣ شهور', target: 30000, saved: 8000, deadline: clampDate(y + 1, m, 1), wallet: 'w-bank' }];
     save();
     return state;

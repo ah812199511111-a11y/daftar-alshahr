@@ -18,7 +18,7 @@
   --chip:#f5f1e7;
   --shadow:0 4px 18px rgba(60,48,20,.07);
   --shadow-lg:0 10px 30px rgba(60,48,20,.14);
-  --r:20px;
+  --r:22px;
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -59,17 +59,17 @@ a{color:var(--gold);text-decoration:none}
 .month-pill .ic{width:16px;height:16px;opacity:.6}
 
 /* ---------- كروت ---------- */
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:12px 0}
-.card.tight{padding:12px 14px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:14px 0}
+.card.tight{padding:13px 15px}
 .card.gold{background:linear-gradient(140deg,#fdf7e3 0%,#f8ecc9 55%,#f3e3b4 100%)}
-.card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:15px;margin-bottom:6px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:15.5px;margin-bottom:8px}
 .card-title .t{display:flex;align-items:center;gap:6px}
 .card-title .ic{color:var(--gold)}
 
-.big{background:linear-gradient(140deg,#fffdf6 0%,#fbf3dd 60%,#f6e9c6 100%);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin:12px 0;position:relative;overflow:hidden}
+.big{background:linear-gradient(140deg,#fffef9 0%,#fcf5e2 58%,#f7ecd0 100%);border-radius:24px;padding:20px;box-shadow:var(--shadow);margin:12px 0;position:relative;overflow:hidden}
 .big .lbl{font-size:13px;color:#6b6350;font-weight:600}
-.big .num{font-size:31px;font-weight:800;color:var(--gold);letter-spacing:-.5px;margin-top:2px;display:flex;align-items:baseline;gap:6px;justify-content:flex-start;padding-inline-end:38px}
-.big .num small{font-size:15px;font-weight:700;color:#a8821a}
+.big .num{font-size:34px;font-weight:800;color:var(--gold);letter-spacing:-.5px;margin-top:2px;display:flex;align-items:baseline;gap:6px;justify-content:flex-start;padding-inline-end:38px}
+.big .num small{font-size:15px;font-weight:700;color:#a8821a;letter-spacing:0}
 .big .pill{display:inline-block;background:#fff;border:1px solid #efe3c2;color:#8a7440;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:600;margin-top:8px}
 .big .art{position:absolute;inset-inline-end:16px;top:50%;transform:translateY(-50%);opacity:.35;line-height:1}
 .big .art .ic{width:30px;height:30px;stroke-width:1.6}
@@ -101,7 +101,7 @@ a{color:var(--gold);text-decoration:none}
 
 /* ---------- صفوف القوائم ---------- */
 .list{display:flex;flex-direction:column}
-.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .emo{width:42px;height:42px;border-radius:13px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 42px}
 .row .mid{flex:1;min-width:0}
@@ -176,7 +176,9 @@ a{color:var(--gold);text-decoration:none}
 .field textarea{min-height:74px;resize:vertical}
 .field .hint{font-size:11px;color:var(--mut);margin-top:4px}
 .field .hint code{font-family:ui-monospace,SFMono-Regular,monospace;direction:ltr;unicode-bidi:isolate;background:#f4efe2;border-radius:6px;padding:1px 5px;font-size:11px}
-#view{outline:none}
+#view{outline:none;animation:viewIn .18s ease-out}
+@keyframes viewIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#view{animation:none}.sheet{animation:none}}
 .emo .ic{width:20px;height:20px;color:#8a7440;stroke-width:1.9}
 .menu-item .emo .ic{color:var(--gold);width:21px;height:21px}
 .field.err input,.field.err select{border-color:var(--red)}
@@ -242,7 +244,7 @@ a{color:var(--gold);text-decoration:none}
 /* ---------- الموبايل الصغير ---------- */
 @media (max-width:400px){
   body{font-size:14.5px}
-  .big .num{font-size:27px}
+  .big .num{font-size:29px}
   .ring{width:54px;height:54px;font-size:10.5px}
   .stat .cap{font-size:9.5px}
   .donut{width:104px;height:104px;flex-basis:104px}
