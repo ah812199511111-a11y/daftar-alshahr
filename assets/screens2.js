@@ -8,13 +8,13 @@
   function dt(v) { return '<span class="dt">' + esc(v || '') + '</span>'; }
   function backBar(title, sub) {
     return '<div class="no-print" style="display:flex;align-items:center;gap:8px;margin:4px 0 8px">' +
-      '<button type="button" data-back style="display:flex;align-items:center;gap:4px;background:#fff;border:1px solid #ece7db;border-radius:12px;padding:7px 11px;font-weight:700;font-size:13px">' +
+      '<button type="button" data-back class="backbtn" aria-label="رجوع">' +
       ic('back', 'sm') + ' رجوع</button>' +
       (sub ? '<span class="muted" style="font-size:12px">' + esc(sub) + '</span>' : '') + '</div>';
   }
   function wireBack(root) {
     var b = root.querySelector('[data-back]');
-    if (b) b.onclick = function () { U.go('more'); };
+    if (b) b.onclick = function () { U.back(); };
   }
 
   /* ================= المزيد ================= */

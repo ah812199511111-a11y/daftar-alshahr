@@ -20,8 +20,10 @@
     month: S.nowYM(),
     reveal: false,
     filters: { q: '', wallet: '', cat: '', from: '', to: '' },
-    sheetOn: false
+    sheetOn: false,
+    stack: []
   };
+  var pushed = 0, selfBack = false;
 
   /* ---------------- أدوات ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -98,8 +100,9 @@
   function openSheet(o) {
     var back = $('sheetBack'), sheet = $('sheet');
     sheet.innerHTML = '<div class="grab"></div>' +
-      '<h3 id="sheetTitle"><span>' + esc(o.title || '') + '</span>' +
-      '<button type="button" data-close aria-label="إغلاق">' + ic('close', 'sm') + '</button></h3>' +
+      '<h3 id="sheetTitle">' +
+      '<button type="button" data-close class="sheet-close-btn" aria-label="رجوع">' + ic('back', 'sm') + '<span>رجوع</span></button>' +
+      '<span>' + esc(o.title || '') + '</span></h3>' +
       (o.body || '');
     back.hidden = false;
     ui.sheetOn = true;
@@ -243,12 +246,27 @@
   }
 
   /* ---------------- التنقل ---------------- */
-  function go(tab) {
+  function go(tab, silent) {
+    if (tab !== ui.tab) ui.stack.push(ui.tab);
     ui.tab = tab;
     ui.filters = { q: '', wallet: '', cat: '', from: '', to: '' };
     closeSheet();
     render();
     window.scrollTo(0, 0);
+    if (!silent) {
+      try { history.pushState({ nav: ui.stack.length }, ''); pushed++; } catch (e) { }
+    }
+  }
+
+  /* رجوع: للشاشة اللي فتحت الحالية، مش للرئيسية على طول */
+  function back() {
+    if (ui.sheetOn) { closeSheet(); return; }
+    if (!ui.stack.length) { go('home'); return; }
+    ui.tab = ui.stack.pop();
+    ui.filters = { q: '', wallet: '', cat: '', from: '', to: '' };
+    render();
+    window.scrollTo(0, 0);
+    if (pushed > 0) { pushed--; selfBack = true; try { history.back(); } catch (e) { selfBack = false; } }
   }
 
   function render() {
@@ -414,6 +432,18 @@
     else if (st.pinHash) showLock();
     else render();
 
+    /* زرار رجوع المتصفح / سحب الشاشة على الآيفون */
+    window.addEventListener('popstate', function () {
+      if (selfBack) { selfBack = false; return; }
+      if (ui.sheetOn) { closeSheet(); if (pushed > 0) pushed--; return; }
+      if (ui.stack.length) {
+        ui.tab = ui.stack.pop();
+        if (pushed > 0) pushed--;
+        render();
+        window.scrollTo(0, 0);
+      }
+    });
+
     /* يتقفل تاني لما ترجع للتطبيق بعد غياب */
     var hidAt = 0;
     document.addEventListener('visibilitychange', function () {
@@ -433,7 +463,7 @@
     TABS: TABS, ui: ui, $: $, esc: esc, ic: ic, M: M, MN: MN, toast: toast,
     openSheet: openSheet, closeSheet: closeSheet, confirmSheet: confirmSheet,
     formSheet: formSheet, fieldHTML: fieldHTML, donut: donut, pbar: pbar, barChart: barChart, last6: last6,
-    go: go, render: render, renderTabs: renderTabs, hidden: hidden, applyTheme: applyTheme,
+    go: go, back: back, render: render, renderTabs: renderTabs, hidden: hidden, applyTheme: applyTheme,
     boot: boot, showLock: showLock, showSetup: showSetup
   };
   document.addEventListener('DOMContentLoaded', boot);
