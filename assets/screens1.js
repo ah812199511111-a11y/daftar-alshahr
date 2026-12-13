@@ -110,9 +110,8 @@
 
     if (!hasData) {
       html += '<div class="card"><div class="card-title"><span class="t">' + ic('info') + ' ابدأ من هنا</span></div>' +
-        '<p class="muted" style="font-size:13.5px">حدد راتبك الشهري الأول، وبعدها سجّل مصاريفك. أو جرّب التطبيق ببيانات تجريبية.</p>' +
-        '<button class="btn" id="goSet" type="button" style="margin-top:10px">حدد راتبك</button>' +
-        '<button class="btn ghost" id="goDemo" type="button" style="margin-top:8px">املأ ببيانات تجريبية</button></div>';
+        '<p class="muted" style="font-size:13.5px">حدد راتبك الشهري الأول، وبعدها سجّل أول مصروف.</p>' +
+        '<button class="btn" id="goSet" type="button" style="margin-top:10px">حدد راتبك</button></div>';
     }
 
     html += '<div class="big">' +
@@ -173,7 +172,6 @@
       fab: { label: 'مصروف جديد', onClick: function () { window.Screens._expenseForm(null); } },
       mount: function (root) {
         var gs = root.querySelector('#goSet'); if (gs) gs.onclick = function () { U.go('settings'); };
-        var gd = root.querySelector('#goDemo'); if (gd) gd.onclick = function () { S.seedDemo(); U.toast('اتملى ببيانات تجريبية'); U.render(); };
         var gb = root.querySelector('#goBudgets'); if (gb) gb.onclick = function () { U.go('budgets'); };
       }
     };

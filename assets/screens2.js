@@ -595,6 +595,7 @@
     var st = S.state.settings;
     var html = backBar('الإعدادات');
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('wallet') + ' الراتب والشهر</span></div>' +
+      '<div class="field"><label>اسمك (اختياري)</label><input type="text" id="s-name" value="' + esc(st.name || '') + '" placeholder="اسمك"></div>' +
       '<div class="field"><label>الراتب الشهري</label><input type="text" inputmode="decimal" id="s-salary" value="' + (st.salary ? S.fmt(st.salary) : '') + '" placeholder="0"></div>' +
       '<div class="field"><label>يوم تجديد الراتب</label><input type="number" id="s-day" value="' + (st.salaryDay || 1) + '" min="1" max="31"></div>' +
       '<div class="field"><label>العملة</label><select id="s-cur">' + window.CFG.currencies.map(function (c) {
@@ -607,10 +608,16 @@
         return '<button type="button" class="sw' + (st.accent === k ? ' on' : '') + '" data-ac="' + k + '" style="background:linear-gradient(140deg,' + ACCENTS[k].l + ',' + ACCENTS[k].g + ')"></button>';
       }).join('') + '</div></div>';
 
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('lock') + ' الخصوصية</span></div>' +
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('lock') + ' القفل والخصوصية</span></div>' +
+      '<div class="sumrow"><span>قفل التطبيق</span><span class="v">' + (st.pinHash ? 'مقفول بكلمة سر' : 'مفتوح') + '</span></div>' +
       sw('hide', 'إخفاء كل المبالغ', 'تظهر •••• بدل الأرقام', st.hide) +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
-      '<button class="btn ghost" type="button" id="pinBtn" style="margin:0">' + (st.pinHash ? 'تغيير / إلغاء الرقم السري' : 'قفل التطبيق برقم سري') + '</button></div></div>';
+      (st.pinHash
+        ? '<button class="btn ghost" type="button" id="pinChange" style="margin:0;flex:1">تغيير كلمة السر</button>' +
+          '<button class="btn ghost" type="button" id="pinOff" style="margin:0;flex:1">إيقاف القفل</button>'
+        : '<button class="btn ghost" type="button" id="pinOn" style="margin:0;flex:1">قفل التطبيق بكلمة سر</button>') +
+      '</div>' +
+      '<div class="hint">كلمة السر مطلوبة كل ما تفتح التطبيق. لو نسيتها، الحل الوحيد مسح البيانات والبدء من جديد.</div></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('target') + ' الميزانية</span></div>' +
       sw('budgetsOn', 'تنبيهات الميزانية', 'أصفر عند ٨٠٪ وأحمر عند التجاوز', st.budgetsOn) +
@@ -627,7 +634,6 @@
       '<button class="btn ghost" type="button" id="expJson" style="margin-bottom:8px">تصدير نسخة احتياطية (JSON)</button>' +
       '<button class="btn ghost" type="button" id="impJson" style="margin-bottom:8px">استيراد نسخة</button>' +
       '<input type="file" id="impFile" accept="application/json,.json" hidden>' +
-      '<button class="btn ghost" type="button" id="demoBtn" style="margin-bottom:8px">تحميل بيانات تجريبية</button>' +
       '<button class="btn danger" type="button" id="wipeBtn">مسح كل البيانات</button></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('info') + ' عن التطبيق</span></div>' +
@@ -646,6 +652,7 @@
       mount: function (root) {
         wireBack(root);
         root.querySelector('#saveMain').onclick = function () {
+          st.name = String(root.querySelector('#s-name').value || '').trim();
           var sal = S.parseAmount(root.querySelector('#s-salary').value);
           st.salary = isNaN(sal) ? 0 : sal;
           st.salaryDay = Math.min(31, Math.max(1, +root.querySelector('#s-day').value || 1));
@@ -664,7 +671,9 @@
         });
         var lt = root.querySelector('#s-ltime'); if (lt) lt.onchange = function () { st.loansTime = lt.value; S.save(); };
         var dt = root.querySelector('#s-dtime'); if (dt) dt.onchange = function () { st.dailyTime = dt.value; S.save(); };
-        root.querySelector('#pinBtn').onclick = function () { pinSheet(); };
+        var pOn = root.querySelector('#pinOn'); if (pOn) pOn.onclick = function () { pinOnSheet(); };
+        var pCh = root.querySelector('#pinChange'); if (pCh) pCh.onclick = function () { pinChangeSheet(); };
+        var pOf = root.querySelector('#pinOff'); if (pOf) pOf.onclick = function () { pinOffSheet(); };
         root.querySelector('#expJson').onclick = function () {
           var blob = new Blob([S.exportJSON()], { type: 'application/json' });
           var a = document.createElement('a');
@@ -683,12 +692,6 @@
           };
           r.readAsText(f);
         };
-        root.querySelector('#demoBtn').onclick = function () {
-          U.confirmSheet({
-            title: 'بيانات تجريبية', text: 'هيتمسح اللي موجود ويتحط بيانات تجريبية للتجربة.', okLabel: 'يلا', danger: true,
-            onOk: function () { S.seedDemo(); U.render(); U.toast('جاهز'); }
-          });
-        };
         root.querySelector('#wipeBtn').onclick = function () {
           U.confirmSheet({
             title: 'مسح كل البيانات', text: 'كل المصاريف والسلف والأقساط هتتمسح نهائي. اعمل نسخة احتياطية الأول لو محتاجها.', okLabel: 'امسح كله', danger: true,
@@ -699,27 +702,62 @@
     };
   };
 
-  function pinSheet() {
-    var st = S.state.settings;
-    if (st.pinHash) {
-      U.confirmSheet({
-        title: 'قفل التطبيق', text: 'تقدر تلغي القفل أو تحط رقم جديد.', okLabel: 'إلغاء القفل', danger: true,
-        onOk: function () { st.pinHash = null; S.save(); U.toast('اتلغى القفل'); U.render(); }
-      });
-      return;
-    }
+  function pinOnSheet() {
     U.formSheet({
-      title: 'رقم سري للتطبيق',
+      title: 'كلمة سر للتطبيق',
       fields: [
-        { key: 'pin', label: 'الرقم السري (٤ أرقام أو أكتر)', type: 'text', required: true },
-        { key: 'pin2', label: 'تأكيد الرقم', type: 'text', required: true }
+        { key: 'pin', label: 'كلمة السر (٤ حروف أو أرقام على الأقل)', type: 'text', required: true },
+        { key: 'pin2', label: 'تأكيد كلمة السر', type: 'text', required: true }
       ],
       onSubmit: function (v) {
-        if (String(v.pin).length < 4) { U.toast('٤ أرقام على الأقل'); return false; }
-        if (v.pin !== v.pin2) { U.toast('الرقمين مش زي بعض'); return false; }
-        S.hashPin(v.pin).then(function (h) { st.pinHash = h; S.save(); U.toast('اتقفل'); U.render(); });
+        if (String(v.pin).length < 4) { U.toast('٤ حروف أو أرقام على الأقل'); return false; }
+        if (String(v.pin) !== String(v.pin2)) { U.toast('الكلمتين مش زي بعض'); return false; }
+        S.hashPin(String(v.pin)).then(function (h) {
+          S.state.settings.pinHash = h; S.save(); U.closeSheet(); U.toast('اتقفل التطبيق'); U.render();
+        });
         return false;
       }
     });
   }
+
+  function pinChangeSheet() {
+    var st = S.state.settings;
+    U.formSheet({
+      title: 'تغيير كلمة السر',
+      fields: [
+        { key: 'old', label: 'كلمة السر الحالية', type: 'text', required: true },
+        { key: 'pin', label: 'كلمة السر الجديدة', type: 'text', required: true },
+        { key: 'pin2', label: 'تأكيد الجديدة', type: 'text', required: true }
+      ],
+      submitLabel: 'غيّر',
+      onSubmit: function (v) {
+        if (String(v.pin).length < 4) { U.toast('٤ حروف أو أرقام على الأقل'); return false; }
+        if (String(v.pin) !== String(v.pin2)) { U.toast('الكلمتين مش زي بعض'); return false; }
+        S.hashPin(String(v.old)).then(function (h) {
+          if (h !== st.pinHash) { U.toast('كلمة السر الحالية غلط'); return; }
+          S.hashPin(String(v.pin)).then(function (n) {
+            st.pinHash = n; S.save(); U.closeSheet(); U.toast('اتغيرت كلمة السر'); U.render();
+          });
+        });
+        return false;
+      }
+    });
+  }
+
+  function pinOffSheet() {
+    var st = S.state.settings;
+    U.formSheet({
+      title: 'إيقاف القفل',
+      fields: [{ key: 'old', label: 'اكتب كلمة السر الحالية', type: 'text', required: true }],
+      submitLabel: 'إيقاف القفل',
+      onSubmit: function (v) {
+        S.hashPin(String(v.old)).then(function (h) {
+          if (h !== st.pinHash) { U.toast('كلمة السر غلط'); return; }
+          st.pinHash = null; S.save(); U.closeSheet(); U.toast('اتوقف القفل'); U.render();
+        });
+        return false;
+      }
+    });
+  }
+
 })();

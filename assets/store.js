@@ -65,6 +65,7 @@
       settings: {
         salary: 0, salaryDay: 1, currency: CFG.currencyDefault, accent: 'gold',
         carryOver: false, budgetsOn: true, hide: false, pinHash: null,
+        name: '', onboarded: false,
         notifLoans: false, loansTime: '09:00', notifDaily: false, dailyTime: '21:00',
         seeded: false
       },
@@ -86,6 +87,8 @@
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var d = JSON.parse(raw);
+        /* أي حالة قديمة من غير إعداد أول (زي بيانات العرض القديمة) بتتبرأ: نبدأ نضيف من الأول */
+        if (!d || !d.settings || d.settings.onboarded !== true) { state = blank(); return state; }
         state = merge(blank(), d);
       }
     } catch (e) { console.warn('load failed', e); }

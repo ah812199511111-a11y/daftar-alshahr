@@ -288,28 +288,116 @@
     if (meta) meta.setAttribute('content', a.g);
   }
 
-  /* ---------------- القفل ---------------- */
-  function showLock() {
+  /* ---------------- شاشة القفل وشاشة الإعداد الأول ---------------- */
+  var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgGate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c862"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#lgGate)"/><rect x="10" y="15" width="28" height="19" rx="5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M10 21h28" stroke="#fff" stroke-width="2.6"/><circle cx="31.5" cy="28" r="2.1" fill="#fff"/></svg>';
+
+  function gateHead(sub) {
+    return '<div class="gate-logo">' + LOGO + '</div>' +
+      '<div class="gate-name">' + esc(CFG.name) + '</div>' +
+      (CFG.mark ? '<div class="gate-mark">' + esc(CFG.mark) + '</div>' : '') +
+      (sub ? '<div class="gate-sub">' + esc(sub) + '</div>' : '');
+  }
+
+  function showLock(done) {
+    if (document.getElementById('lockScreen')) return;
     var wrap = document.createElement('div');
     wrap.id = 'lockScreen';
-    wrap.style.cssText = 'position:fixed;inset:0;z-index:99;background:linear-gradient(160deg,#fdf7e3,#f0e6cb);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px';
-    wrap.innerHTML = '<div style="color:#b8901f;transform:scale(1.6);margin-bottom:6px">' + ic('lock') + '</div>' +
-      '<div style="font-weight:800;font-size:20px">' + esc(CFG.name) + '</div>' +
-      '<div class="muted" style="font-size:13px">اكتب الرقم السري</div>' +
-      '<input id="pinInput" type="password" inputmode="numeric" maxlength="8" style="width:180px;text-align:center;letter-spacing:8px;font-size:22px;padding:12px;border-radius:14px;border:1px solid #e6ddc8;background:#fff" autocomplete="off">' +
-      '<button class="btn" id="pinGo" style="width:180px;margin-top:6px">دخول</button>' +
-      '<div id="pinErr" style="color:#d9483f;font-size:12px;height:16px"></div>';
+    wrap.className = 'gate';
+    wrap.innerHTML = '<div class="gate-in">' + gateHead('اكتب كلمة السر عشان تفتح') +
+      '<input id="gatePass" class="gate-input" type="password" autocomplete="current-password" placeholder="كلمة السر" style="margin-top:10px">' +
+      '<div id="gateErr" class="gate-err"></div>' +
+      '<button class="btn" id="gateGo" type="button">فتح</button>' +
+      '<button class="gate-link" id="gateForgot" type="button">نسيت كلمة السر؟</button>' +
+      '</div>';
     document.body.appendChild(wrap);
-    var inp = wrap.querySelector('#pinInput');
-    setTimeout(function () { inp.focus(); }, 120);
+    var inp = wrap.querySelector('#gatePass'), err = wrap.querySelector('#gateErr');
+    setTimeout(function () { inp.focus(); }, 150);
     function tryIt() {
-      S.hashPin(inp.value).then(function (h) {
-        if (h === S.state.settings.pinHash) { wrap.remove(); }
-        else { wrap.querySelector('#pinErr').textContent = 'الرقم غلط'; inp.value = ''; inp.focus(); }
+      var v = inp.value;
+      if (!v) { err.textContent = 'اكتب كلمة السر'; return; }
+      S.hashPin(v).then(function (h) {
+        if (h === S.state.settings.pinHash) { wrap.remove(); if (done) done(); else render(); }
+        else { err.textContent = 'كلمة السر غلط'; inp.value = ''; inp.focus(); }
       });
     }
-    wrap.querySelector('#pinGo').onclick = tryIt;
+    wrap.querySelector('#gateGo').onclick = tryIt;
     inp.onkeydown = function (e) { if (e.key === 'Enter') tryIt(); };
+
+    /* نسيت كلمة السر: توضيح إن الحل مسح البيانات، وتأكيد مرتين */
+    wrap.querySelector('#gateForgot').onclick = function () {
+      var inner = wrap.querySelector('.gate-in');
+      inner.innerHTML = gateHead('نسيت كلمة السر') +
+        '<div class="gate-warn" style="margin-top:14px">مفيش طريقة نرجّع كلمة السر. الحل الوحيد إننا نمسح كل البيانات اللي على الجهاز ونبدأ من الأول.</div>' +
+        '<button class="btn danger" id="wipe1" type="button">امسح البيانات وابدأ من جديد</button>' +
+        '<button class="btn ghost" id="wipeBack" type="button">رجوع</button>';
+      inner.querySelector('#wipeBack').onclick = function () { wrap.remove(); showLock(done); };
+      inner.querySelector('#wipe1').onclick = function () {
+        inner.innerHTML = gateHead('تأكيد أخير') +
+          '<div class="gate-warn" style="margin-top:14px">متأكد؟ المسح نهائي: كل المصاريف والسلف والأقساط والأهداف هتتمسح ومفيش رجوع. اعمل حسابك قبل ما تدوس.</div>' +
+          '<button class="btn danger" id="wipe2" type="button">أيوه، امسح كل حاجة</button>' +
+          '<button class="btn ghost" id="wipeBack2" type="button">لأ، رجوع</button>';
+        inner.querySelector('#wipeBack2').onclick = function () { wrap.remove(); showLock(done); };
+        inner.querySelector('#wipe2').onclick = function () {
+          try { localStorage.removeItem(S.CFG.storageKey); } catch (e) { }
+          S.reset();
+          location.reload();
+        };
+      };
+    };
+  }
+
+  function showSetup() {
+    if (document.getElementById('gateSetup')) return;
+    var st = S.state.settings;
+    var cur = st.currency || CFG.currencyDefault;
+    var wrap = document.createElement('div');
+    wrap.id = 'gateSetup';
+    wrap.className = 'gate';
+    wrap.innerHTML = '<div class="gate-in gate-setup">' + gateHead('خطوتين صغيرين ونبدأ') +
+      '<div class="gate-form">' +
+      '<div class="gate-field"><label for="stName">اسمك (اختياري)</label>' +
+      '<input id="stName" class="gate-input" type="text" placeholder="مثال: أحمد" autocomplete="name"></div>' +
+      '<div class="gate-field"><label for="stSalary">الراتب الشهري</label>' +
+      '<input id="stSalary" class="gate-input" type="text" inputmode="decimal" placeholder="0"></div>' +
+      '<div class="gate-field"><label for="stCur">العملة</label>' +
+      '<select id="stCur" class="gate-input">' + CFG.currencies.map(function (c) {
+        return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>\u200F' + esc(c) + '\u200F</option>';
+      }).join('') + '</select></div>' +
+      '<div class="gate-field"><label for="stPass">كلمة السر (٤ حروف أو أرقام على الأقل)</label>' +
+      '<input id="stPass" class="gate-input" type="password" autocomplete="new-password" placeholder="هتتطلب كل مرة تفتح التطبيق"></div>' +
+      '<div class="gate-field"><label for="stPass2">تأكيد كلمة السر</label>' +
+      '<input id="stPass2" class="gate-input" type="password" autocomplete="new-password" placeholder="تاني مرة"></div>' +
+      '<div id="stErr" class="gate-err"></div>' +
+      '<button class="btn" id="stGo" type="button">يلا نبدأ</button>' +
+      '<div class="gate-note">كل حاجة بتتحفظ على جهازك بس، مفيش سيرفر ولا حساب. كلمة السر بتحمي التطبيق على الجهاز ده، ولو نسيتها الحل مسح البيانات.</div>' +
+      '</div></div>';
+    document.body.appendChild(wrap);
+
+    var err = wrap.querySelector('#stErr');
+    function go() {
+      var name = String(wrap.querySelector('#stName').value || '').trim();
+      var sal = S.parseAmount(wrap.querySelector('#stSalary').value);
+      var curV = wrap.querySelector('#stCur').value.replace(/\u200F/g, '');
+      var p1 = String(wrap.querySelector('#stPass').value || '');
+      var p2 = String(wrap.querySelector('#stPass2').value || '');
+      if (!sal || isNaN(sal) || sal <= 0) { err.textContent = 'اكتب راتبك الشهري الأول'; wrap.querySelector('#stSalary').focus(); return; }
+      if (p1.length < 4) { err.textContent = 'كلمة السر ٤ حروف أو أرقام على الأقل'; wrap.querySelector('#stPass').focus(); return; }
+      if (p1 !== p2) { err.textContent = 'الكلمتين مش زي بعض'; wrap.querySelector('#stPass2').focus(); return; }
+      err.textContent = '';
+      S.hashPin(p1).then(function (h) {
+        var s2 = S.state.settings;
+        s2.name = name; s2.salary = sal; s2.currency = curV; s2.pinHash = h; s2.onboarded = true;
+        S.save();
+        wrap.remove();
+        render();
+        toast(name ? ('أهلاً ' + name) : 'أهلاً بيك');
+      });
+    }
+    wrap.querySelector('#stGo').onclick = go;
+    wrap.querySelectorAll('input').forEach(function (i) {
+      i.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    });
+    setTimeout(function () { wrap.querySelector('#stName').focus(); }, 200);
   }
 
   /* ---------------- التشغيل ---------------- */
@@ -321,8 +409,21 @@
       var b = e.target.closest('[data-tab]');
       if (b) go(b.dataset.tab);
     });
-    if (S.state.settings.pinHash) showLock();
-    render();
+    var st = S.state.settings;
+    if (!st.onboarded) showSetup();
+    else if (st.pinHash) showLock();
+    else render();
+
+    /* يتقفل تاني لما ترجع للتطبيق بعد غياب */
+    var hidAt = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { hidAt = Date.now(); return; }
+      var s2 = S.state.settings;
+      if (hidAt && Date.now() - hidAt > 20000 && s2.onboarded && s2.pinHash) {
+        hidAt = 0;
+        showLock();
+      }
+    });
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(function () { });
     }
@@ -333,7 +434,7 @@
     openSheet: openSheet, closeSheet: closeSheet, confirmSheet: confirmSheet,
     formSheet: formSheet, fieldHTML: fieldHTML, donut: donut, pbar: pbar, barChart: barChart, last6: last6,
     go: go, render: render, renderTabs: renderTabs, hidden: hidden, applyTheme: applyTheme,
-    boot: boot, showLock: showLock
+    boot: boot, showLock: showLock, showSetup: showSetup
   };
   document.addEventListener('DOMContentLoaded', boot);
 })();

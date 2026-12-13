@@ -271,3 +271,26 @@ a{color:var(--gold);text-decoration:none}
   .print-head{display:block!important}
   .sumrow{padding:7px 0}
 }
+
+/* ===== شاشة الإعداد الأول وشاشة القفل ===== */
+.gate{position:fixed;inset:0;z-index:120;background:linear-gradient(165deg,#fdf7e3 0%,#f7efda 48%,#f0e6cb 100%);display:flex;align-items:center;justify-content:center;padding:22px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gate-in{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:auto}
+.gate-setup{align-items:stretch;text-align:center}
+.gate-setup .gate-logo,.gate-setup .gate-name,.gate-setup .gate-mark,.gate-setup .gate-sub{align-self:center}
+.gate-logo{width:74px;height:74px;border-radius:22px;overflow:hidden;box-shadow:0 10px 26px rgba(184,144,31,.26);margin-bottom:4px}
+.gate-logo svg{width:74px;height:74px;display:block}
+.gate-name{font-weight:800;font-size:23px;letter-spacing:-.3px;color:#2f2b24}
+.gate-mark{font-size:10.5px;font-weight:800;letter-spacing:3.4px;color:#b8901f;margin-top:-3px}
+.gate-sub{font-size:13px;color:#6f6b62;margin:6px 0 2px}
+.gate-form{width:100%;margin-top:10px;text-align:start}
+.gate-field{margin-bottom:11px}
+.gate-field label{display:block;font-size:12px;font-weight:700;color:#5c574d;margin-bottom:5px}
+.gate-input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #e6ddc8;background:#fff;font-family:inherit;font-size:15px;color:#2f2b24;outline:none;transition:border-color .15s,box-shadow .15s}
+.gate-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,144,31,.13)}
+select.gate-input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#b8901f 50%),linear-gradient(135deg,#b8901f 50%,transparent 50%);background-position:calc(0% + 18px) 50%,calc(0% + 23px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+#gatePass{text-align:center;letter-spacing:3px;font-size:17px;margin-top:10px}
+.gate-err{color:#d9483f;font-size:12.5px;min-height:17px;text-align:center;margin:2px 0}
+.gate .btn{width:100%;margin-top:2px}
+.gate-link{background:none;border:0;color:#8b8578;font-family:inherit;font-size:12.5px;text-decoration:underline;padding:8px;margin-top:2px;cursor:pointer}
+.gate-note{font-size:11.5px;color:#8b8578;line-height:1.7;margin-top:12px}
+.gate-warn{background:#fdf1f0;border:1px solid #f0cdc9;color:#a83a32;border-radius:14px;padding:13px;font-size:12.5px;line-height:1.75;margin:6px 0 12px;text-align:start}

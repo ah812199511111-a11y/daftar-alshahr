@@ -1,5 +1,5 @@
 /* دفتر الشهر — service worker: أوفلاين كامل بعد أول فتح */
-var CACHE = 'daftar-v2';
+var CACHE = 'daftar-v3';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/config.js', 'assets/store.js', 'assets/ui.js', 'assets/screens1.js', 'assets/screens2.js',
