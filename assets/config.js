@@ -6,7 +6,7 @@ window.CFG = {
   mark: 'MANO',                  // العلامة الصغيرة جنب الاسم (lockup)
   title: 'دفتر الشهر MANO',
   tagline: 'مصاريفك الشهرية في مكان واحد',
-  version: '1.1.1',
+  version: '1.1.2',
   storageKey: 'daftar-db-v1',
   currencyDefault: 'ج.م',
   currencies: ['ج.م', 'ر.س', 'د.إ', 'د.ك', '$', '€'],

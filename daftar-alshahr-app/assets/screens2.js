@@ -1,4 +1,4 @@
-/* ===== دفتر الشهر — شاشات المزيد: البنك، كشف الحساب، التقرير، الإعدادات، الميزانية، المتكرر، الأهداف، الزكاة ===== */
+/* ===== دفتر الشهر — شاشات المزيد: البنك، كشف الحساب، الأرقام، الظبط، حد الصرف، المتكرر، الأهداف، الزكاة ===== */
 (function () {
   'use strict';
   var S = window.Store, U = window.UI, esc = U.esc, ic = U.ic, M = U.M, MN = U.MN;
@@ -7,10 +7,9 @@
   function money0(n) { return U.hidden() ? '••••' : S.money(n); }
   function dt(v) { return '<span class="dt">' + esc(v || '') + '</span>'; }
   function backBar(title, sub) {
-    return '<div class="no-print" style="display:flex;align-items:center;gap:8px;margin:4px 0 8px">' +
-      '<button type="button" data-back class="backbtn" aria-label="رجوع">' +
-      ic('back', 'sm') + ' رجوع</button>' +
-      (sub ? '<span class="muted" style="font-size:12px">' + esc(sub) + '</span>' : '') + '</div>';
+    /* زرار الرجوع بقى ثابت في الهيدر (بيظهر في كل شاشة داخلية) — هنا سطر السياق بس */
+    if (!sub) return '<div class="no-print" style="height:2px"></div>';
+    return '<div class="no-print" style="margin:0 0 8px"><span class="muted" style="font-size:12.5px">' + esc(sub) + '</span></div>';
   }
   function wireBack(root) {
     var b = root.querySelector('[data-back]');
@@ -21,13 +20,13 @@
   window.Screens.more = function () {
     var items = [
       { id: 'bank', ic: 'bank', t: 'البنك والأقساط', s: 'الأرصدة، الأقساط، الإيداع والتحويل' },
-      { id: 'statement', ic: 'receipt', t: 'كشف حساب شهري', s: 'الشهر الحالي وأي شهر سابق' },
-      { id: 'report', ic: 'chart', t: 'التقرير', s: 'ملخص وفئات وأصناف وتصدير' },
-      { id: 'budgets', ic: 'target', t: 'الميزانية الشهرية', s: 'حد لكل فئة وتنبيه عند ٨٠٪' },
-      { id: 'recurring', ic: 'repeat', t: 'العمليات المتكررة', s: 'فواتير وإيجار بتتسجل لوحدها' },
-      { id: 'goals', ic: 'dollar', t: 'أهداف الادخار', s: 'هدف بمبلغ وتاريخ وشريط تقدم' },
-      { id: 'zakat', ic: 'moon', t: 'حاسبة الزكاة', s: 'فلوس وذهب بالجرام والعيار' },
-      { id: 'settings', ic: 'gear', t: 'الإعدادات', s: 'الراتب، العملة، القفل، النسخة الاحتياطية' }
+      { id: 'statement', ic: 'receipt', t: 'كشف الشهر', s: 'الشهر الحالي وأي شهر سابق' },
+      { id: 'report', ic: 'chart', t: 'الأرقام', s: 'ملخص وفئات وأصناف وتصدير' },
+      { id: 'budgets', ic: 'target', t: 'حد الصرف', s: 'حد لكل فئة وتنبيه عند ٨٠٪' },
+      { id: 'recurring', ic: 'repeat', t: 'المتكرر', s: 'فواتير وإيجار بتتسجل لوحدها' },
+      { id: 'goals', ic: 'dollar', t: 'أهداف التوفير', s: 'هدف بمبلغ وتاريخ وشريط تقدم' },
+      { id: 'zakat', ic: 'moon', t: 'حساب الزكاة', s: 'فلوس وذهب بالجرام والعيار' },
+      { id: 'settings', ic: 'gear', t: 'الظبط', s: 'الراتب، العملة، القفل، النسخة الاحتياطية' }
     ];
     var html = items.map(function (i) {
       return '<button class="menu-item" type="button" data-go="' + i.id + '">' +
@@ -200,10 +199,10 @@
     var isNew = !i;
     i = i || { day: new Date().getDate(), startDate: S.todayISO(), wallet: walletId, active: true };
     U.formSheet({
-      title: isNew ? 'قسط جديد' : 'تعديل قسط',
+      title: isNew ? 'قسط جديد' : 'عدّل قسط',
       fields: [
         { key: 'name', label: 'اسم القسط', type: 'text', value: i.name || '', required: true, placeholder: 'قسط موبايل' },
-        { key: 'total', label: 'المبلغ الإجمالي', type: 'amount', value: i.total == null ? '' : i.total, required: true },
+        { key: 'total', label: 'المبلغ اللي صرفته', type: 'amount', value: i.total == null ? '' : i.total, required: true },
         { key: 'monthly', label: 'القسط الشهري', type: 'amount', value: i.monthly == null ? '' : i.monthly, required: true },
         { key: 'months', label: 'عدد الأقساط', type: 'number', value: i.months == null ? '' : i.months, required: true },
         { key: 'paidMonths', label: 'الأقساط المدفوعة', type: 'number', value: i.paidMonths == null ? 0 : i.paidMonths },
@@ -211,7 +210,7 @@
         { key: 'startDate', label: 'تاريخ أول قسط', type: 'date', value: i.startDate || S.todayISO() },
         { key: 'wallet', label: 'المحفظة', type: 'select', value: i.wallet || walletId, options: H().walletOptions() }
       ],
-      onDelete: isNew ? null : function () { S.remove(S.state.installments, i.id); U.render(); U.toast('اتحذف'); },
+      onDelete: isNew ? null : function () { S.remove(S.state.installments, i.id); U.render(); U.toast('اتمسح'); },
       onSubmit: function (v) {
         S.upsert(S.state.installments, { id: i.id, name: v.name, total: v.total, monthly: v.monthly, months: v.months, paidMonths: v.paidMonths || 0, day: v.day || 1, startDate: v.startDate, wallet: v.wallet, active: true });
         U.render(); U.toast('اتحفظ');
@@ -223,7 +222,7 @@
   window.Screens.statement = function () {
     var months = S.monthsWithData().slice(0, 6);
     if (months.indexOf(U.ui.month) < 0) months.unshift(U.ui.month);
-    var html = backBar('كشف حساب شهري');
+    var html = backBar('كشف الشهر');
     html += months.map(function (m) {
       var s = S.summary(m);
       var rows = [
@@ -278,7 +277,7 @@
     });
   }
 
-  /* ================= التقرير ================= */
+  /* ================= الأرقام ================= */
   window.Screens.report = function () {
     var ym = U.ui.month, s = S.summary(ym);
     var need = S.needTotals(ym);
@@ -287,27 +286,27 @@
     var items = S.itemRows(ym);
     var budgets = S.budgetRows(ym);
 
-    var html = backBar('التقرير', S.monthName(ym));
+    var html = backBar('الأرقام', S.monthName(ym));
     html += '<div class="print-head" style="margin:8px 0 14px"><div style="font-weight:800;font-size:20px">' + esc(window.CFG.name) + ' ' + esc(window.CFG.mark || '') + '</div>' +
-      '<div class="muted">تقرير ' + S.monthName(ym) + '</div></div>';
+      '<div class="muted">أرقام ' + S.monthName(ym) + '</div></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('chart') + ' ملخص عام</span></div>' +
-      row2('إجمالي المصاريف الشخصية', -s.expTotal, 'neg') +
+      row2('اللي صرفته على نفسك', -s.expTotal, 'neg') +
       row2('الشغل الإضافي', s.extraTotal, 'pos') +
       (s.bonus > 0 ? row2('مكافآت ودخل إضافي', s.bonus, 'pos') : '') +
-      row2('صافي أرباح المعاملات', s.profit, 'pos') +
-      row2('التسوق (بدون خصم)', s.shop, '') +
+      row2('مكسب المعاملات', s.profit, 'pos') +
+      row2('التسوق (مش محسوب)', s.shop, '') +
       row2('أقساط الشهر', -s.instDue, 'neg') +
       row2('الراتب', s.salary, '') +
       '<div class="sumrow" style="border-top:2px solid #efe8d8"><span style="font-weight:800">الصافي</span><span class="v ' + (s.remaining >= 0 ? 'pos' : 'neg') + '">' + MN(s.remaining) + '</span></div></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('info') + ' ضروري / عادي / غير ضروري</span></div>' +
       '<div class="donut-wrap">' + U.donut([
-        { value: need.need, color: '#1f9d57' },
-        { value: need.normal, color: '#3b7ff0' },
-        { value: need.extra, color: '#d9467e' }
+        { value: need.need, color: '#2f7d5b' },
+        { value: need.normal, color: '#b08a2e' },
+        { value: need.extra, color: '#b4552e' }
       ]) + '<div class="legend">' +
-      [['ضروري', need.need, '#1f9d57'], ['عادي', need.normal, '#3b7ff0'], ['غير ضروري', need.extra, '#d9467e']].map(function (r) {
+      [['ضروري', need.need, '#2f7d5b'], ['عادي', need.normal, '#b08a2e'], ['غير ضروري', need.extra, '#b4552e']].map(function (r) {
         return '<div class="leg"><span class="dot" style="background:' + r[2] + '"></span>' +
           '<span class="pct">' + (needTotal > 0 ? Math.round((r[1] / needTotal) * 100) : 0) + '%</span>' +
           '<span class="nm">' + r[0] + '</span><span class="amt">' + MN(r[1]) + '</span></div>';
@@ -320,7 +319,7 @@
         var b = budgets.filter(function (x) { return x.cat.id === r.cat.id; })[0];
         var pctTxt = r.prev > 0 ? (r.diff >= 0 ? '+' : '−') + Math.round(Math.abs(r.pct) * 100) + '%' : (r.cur > 0 ? 'جديد' : '—');
         return '<div class="row" style="padding:9px 0"><span class="emo cat" style="background:' + r.cat.color + '1a;color:' + r.cat.color + '">' + ic((window.Screens._catIconName || function () { return 'tag'; })(r.cat.id)) + '</span>' +
-          '<span class="mid"><span class="nm">' + esc(r.cat.name) + (b && b.state === 'over' ? ' <span class="tag" style="color:#d9483f;border-color:#f0cdc9;background:#fdf1f0">تجاوز الميزانية</span>' : '') + '</span>' +
+          '<span class="mid"><span class="nm">' + esc(r.cat.name) + (b && b.state === 'over' ? ' <span class="tag" style="color:#d9483f;border-color:#f0cdc9;background:#fdf1f0">تجاوز حد الصرف</span>' : '') + '</span>' +
           '<span class="meta">' + MN(r.cur) + ' بدل ' + MN(r.prev) + '</span>' +
           (b && b.budget > 0 ? U.pbar(b.pct, b.state === 'over' ? '#d9483f' : b.state === 'warn' ? '#e8a33d' : '#1f9d57') : '') + '</span>' +
           '<span class="amt ' + (r.diff > 0 ? 'neg' : r.diff < 0 ? 'pos' : 'muted') + '" style="font-size:13px">' + pctTxt + '</span></div>';
@@ -377,7 +376,7 @@
     };
   };
 
-  /* ================= الميزانية ================= */
+  /* ================= حد الصرف ================= */
   window.Screens.budgets = function () {
     var ym = U.ui.month;
     var rows = S.state.cats.map(function (c) {
@@ -385,9 +384,9 @@
       var budget = +c.budget || 0;
       return { c: c, spent: spent, budget: budget, pct: budget > 0 ? spent / budget : 0 };
     });
-    var html = backBar('الميزانية الشهرية', S.monthName(ym));
+    var html = backBar('حد الصرف', S.monthName(ym));
     html += '<div class="card tight" style="display:flex;justify-content:space-between;align-items:center">' +
-      '<div class="lab" style="font-weight:700;font-size:14px">تفعيل تنبيهات الميزانية<small style="display:block;font-size:11px;color:#6f6b62">أخضر / أصفر عند ٨٠٪ / أحمر عند التجاوز</small></div>' +
+      '<div class="lab" style="font-weight:700;font-size:14px">تفعيل تنبيهات حد الصرف<small style="display:block;font-size:11px;color:#6f6b62">أخضر / أصفر عند ٨٠٪ / أحمر عند التجاوز</small></div>' +
       '<button type="button" class="tog' + (S.state.settings.budgetsOn ? ' on' : '') + '" id="bTog"><i></i></button></div>';
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('target') + ' حد كل فئة</span></div>' +
       rows.map(function (r) {
@@ -425,7 +424,7 @@
 
   /* ================= المتكرر ================= */
   window.Screens.recurring = function () {
-    var html = backBar('العمليات المتكررة');
+    var html = backBar('المتكرر');
     var TYPE = { expense: 'مصروف', shopping: 'تسوق', extra: 'شغل إضافي', bank: 'بنك' };
     var EVERY = { weekly: 'كل أسبوع', monthly: 'كل شهر', yearly: 'كل سنة' };
     if (!S.state.recurring.length) {
@@ -458,9 +457,9 @@
     };
   };
 
-  /* ================= أهداف الادخار ================= */
+  /* ================= أهداف التوفير ================= */
   window.Screens.goals = function () {
-    var html = backBar('أهداف الادخار');
+    var html = backBar('أهداف التوفير');
     if (!S.state.goals.length) {
       html += '<div class="card"><div class="empty"><span class="e">' + ic('dollar', 'lg') + '</span>مفيش أهداف لسه. اعمل هدف زي «احتياطي ٣ شهور».</div></div>';
     } else {
@@ -508,7 +507,7 @@
     var isNew = !g;
     g = g || {};
     U.formSheet({
-      title: isNew ? 'هدف ادخار جديد' : 'تعديل الهدف',
+      title: isNew ? 'هدف توفير جديد' : 'عدّل الهدف',
       fields: [
         { key: 'name', label: 'اسم الهدف', type: 'text', value: g.name || '', required: true, placeholder: 'احتياطي ٣ شهور' },
         { key: 'target', label: 'المبلغ المطلوب', type: 'amount', value: g.target == null ? '' : g.target, required: true },
@@ -528,8 +527,8 @@
   window.Screens.zakat = function () {
     var z = S.state.zakat;
     var info = S.zakatInfo();
-    var html = backBar('حاسبة الزكاة');
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('moon') + ' البيانات</span></div>' +
+    var html = backBar('حساب الزكاة');
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('moon') + ' النسخة</span></div>' +
       zField('cash', 'فلوس (كاش + بنك)', z.cash) +
       zField('other', 'أصول تانية للتجارة', z.other) +
       '<div class="field"><label>الذهب بالجرام</label><input type="text" inputmode="decimal" id="z-gold" value="' + (z.gold || '') + '" placeholder="0"></div>' +
@@ -541,7 +540,7 @@
 
     html += '<div class="card gold"><div class="card-title"><span class="t">' + ic('info') + ' النتيجة</span></div>' +
       '<div class="sumrow"><span>قيمة الذهب</span><span class="v" id="z-gv">' + MN(info.goldValue) + '</span></div>' +
-      '<div class="sumrow"><span>إجمالي المال الخاضع</span><span class="v" id="z-total">' + MN(info.total) + '</span></div>' +
+      '<div class="sumrow"><span>المال الخاضع للزكاة</span><span class="v" id="z-total">' + MN(info.total) + '</span></div>' +
       '<div class="sumrow"><span>النصاب (٨٥ جرام ذهب)</span><span class="v" id="z-nisab">' + MN(info.nisab) + '</span></div>' +
       '<div class="sumrow" style="border-top:2px solid #e8d9ae"><span style="font-weight:800">الزكاة (٢٫٥٪)</span>' +
       '<span class="v" id="z-due" style="color:' + (info.due ? '#1f9d57' : '#6f6b62') + '">' + (info.due ? MN(info.amount) : 'لسه تحت النصاب') + '</span></div></div>';
@@ -580,7 +579,7 @@
     return '<div class="field"><label>' + esc(label) + '</label><input type="text" inputmode="decimal" id="z-' + k + '" value="' + (val || '') + '" placeholder="0"></div>';
   }
 
-  /* ================= الإعدادات ================= */
+  /* ================= الظبط ================= */
   var ACCENTS = {
     gold: { g: '#b8901f', l: '#d9b441', soft: '#f7edcf' },
     green: { g: '#1f8a5b', l: '#34b37b', soft: '#e5f5ec' },
@@ -593,7 +592,7 @@
 
   window.Screens.settings = function () {
     var st = S.state.settings;
-    var html = backBar('الإعدادات');
+    var html = backBar('الظبط');
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('wallet') + ' الراتب والشهر</span></div>' +
       '<div class="field"><label>اسمك (اختياري)</label><input type="text" id="s-name" value="' + esc(st.name || '') + '" placeholder="اسمك"></div>' +
       '<div class="field"><label>الراتب الشهري</label><input type="text" inputmode="decimal" id="s-salary" value="' + (st.salary ? S.fmt(st.salary) : '') + '" placeholder="0"></div>' +
@@ -601,14 +600,14 @@
       '<div class="field"><label>العملة</label><select id="s-cur">' + window.CFG.currencies.map(function (c) {
         return '<option value="' + esc(c) + '"' + (c === st.currency ? ' selected' : '') + '>\u200F' + esc(c) + '\u200F</option>';
       }).join('') + '</select></div>' +
-      '<button class="btn" type="button" id="saveMain">حفظ الإعدادات</button></div>';
+      '<button class="btn" type="button" id="saveMain">احفظ</button></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('gear') + ' لون التطبيق</span></div><div class="swatches">' +
       Object.keys(ACCENTS).map(function (k) {
         return '<button type="button" class="sw' + (st.accent === k ? ' on' : '') + '" data-ac="' + k + '" style="background:linear-gradient(140deg,' + ACCENTS[k].l + ',' + ACCENTS[k].g + ')"></button>';
       }).join('') + '</div></div>';
 
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('lock') + ' القفل والخصوصية</span></div>' +
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('lock') + ' القفل والقفل</span></div>' +
       '<div class="sumrow"><span>قفل التطبيق</span><span class="v">' + (st.pinHash ? 'مقفول بكلمة سر' : 'مفتوح') + '</span></div>' +
       sw('hide', 'إخفاء كل المبالغ', 'تظهر •••• بدل الأرقام', st.hide) +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
@@ -617,10 +616,10 @@
           '<button class="btn ghost" type="button" id="pinOff" style="margin:0;flex:1">إيقاف القفل</button>'
         : '<button class="btn ghost" type="button" id="pinOn" style="margin:0;flex:1">قفل التطبيق بكلمة سر</button>') +
       '</div>' +
-      '<div class="hint">كلمة السر مطلوبة كل ما تفتح التطبيق. لو نسيتها، الحل الوحيد مسح البيانات والبدء من جديد.</div></div>';
+      '<div class="hint">كلمة السر مطلوبة كل ما تفتح التطبيق. لو نسيتها، الحل الوحيد مسح النسخة والبدء من جديد.</div></div>';
 
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('target') + ' الميزانية</span></div>' +
-      sw('budgetsOn', 'تنبيهات الميزانية', 'أصفر عند ٨٠٪ وأحمر عند التجاوز', st.budgetsOn) +
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('target') + ' حد الصرف</span></div>' +
+      sw('budgetsOn', 'تنبيهات حد الصرف', 'أصفر عند ٨٠٪ وأحمر عند التجاوز', st.budgetsOn) +
       sw('carryOver', 'ترحيل المتبقي للشهر الجاي', 'مقفول افتراضيًا', st.carryOver) + '</div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('bell') + ' التنبيهات</span></div>' +
@@ -630,17 +629,17 @@
       (st.notifDaily ? '<div class="field" style="margin-top:8px"><label>وقت التذكير</label><input type="time" id="s-dtime" value="' + esc(st.dailyTime || '21:00') + '"></div>' : '') +
       '<div class="hint">التنبيهات دي جوه التطبيق. من غير سيرفر مفيش إشعارات وانت بره التطبيق.</div></div>';
 
-    html += '<div class="card"><div class="card-title"><span class="t">' + ic('down') + ' البيانات</span></div>' +
+    html += '<div class="card"><div class="card-title"><span class="t">' + ic('down') + ' النسخة</span></div>' +
       '<button class="btn ghost" type="button" id="expJson" style="margin-bottom:8px">تصدير نسخة احتياطية (JSON)</button>' +
       '<button class="btn ghost" type="button" id="impJson" style="margin-bottom:8px">استيراد نسخة</button>' +
       '<input type="file" id="impFile" accept="application/json,.json" hidden>' +
-      '<button class="btn danger" type="button" id="wipeBtn">مسح كل البيانات</button></div>';
+      '<button class="btn danger" type="button" id="wipeBtn">امسح كل حاجة</button></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('info') + ' عن التطبيق</span></div>' +
       '<div class="sumrow"><span>الاسم</span><span class="v">' + esc(window.CFG.name) + (window.CFG.mark ? ' ' + esc(window.CFG.mark) : '') + '</span></div>' +
       '<div class="sumrow"><span>الإصدار</span><span class="v">' + esc(window.CFG.version) + '</span></div>' +
       '<div class="sumrow"><span>التخزين</span><span class="v">على جهازك بس</span></div>' +
-      '<div class="note-box" style="margin-top:10px">بياناتك مش بتطلع من الموبايل. لو مسحت التطبيق من غير نسخة احتياطية، البيانات تروح.</div></div>';
+      '<div class="note-box" style="margin-top:10px">بياناتك مش بتطلع من الموبايل. لو مسحت التطبيق من غير نسخة احتياطية، النسخة تروح.</div></div>';
 
     function sw(key, label, sub, on) {
       return '<div class="switch"><div class="lab">' + esc(label) + '<small>' + esc(sub) + '</small></div>' +
@@ -694,7 +693,7 @@
         };
         root.querySelector('#wipeBtn').onclick = function () {
           U.confirmSheet({
-            title: 'مسح كل البيانات', text: 'كل المصاريف والسلف والأقساط هتتمسح نهائي. اعمل نسخة احتياطية الأول لو محتاجها.', okLabel: 'امسح كله', danger: true,
+            title: 'امسح كل حاجة', text: 'كل المصاريف والسلف والأقساط هتتمسح نهائي. اعمل نسخة احتياطية الأول لو محتاجها.', okLabel: 'امسح كله', danger: true,
             onOk: function () { S.reset(); U.go('home'); U.toast('اتمسح'); }
           });
         };

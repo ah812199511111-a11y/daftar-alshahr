@@ -55,7 +55,18 @@
     }).join('');
   }
 
+  var TITLES = {
+    bank: 'البنك والأقساط', statement: 'كشف الشهر', report: 'الأرقام', settings: 'الظبط',
+    budgets: 'حد الصرف', recurring: 'المتكرر', goals: 'أهداف التوفير', zakat: 'حساب الزكاة'
+  };
+
   function renderHeader() {
+    var inner = !!TITLES[ui.tab];
+    var hb = $('hdrBack');
+    if (hb) { hb.hidden = !inner; hb.onclick = back; }
+    var bb = $('brandBox'); if (bb) bb.hidden = inner;
+    var ht = $('hdrTitle');
+    if (ht) { ht.hidden = !inner; ht.textContent = inner ? TITLES[ui.tab] : ''; }
     $('brandName').textContent = CFG.name;
     var mk = $('brandMark');
     if (mk) { mk.textContent = CFG.mark || ''; mk.hidden = !CFG.mark; }
@@ -162,8 +173,8 @@
     var fields = o.fields || [];
     var body = fields.map(fieldHTML).join('') +
       (o.extraHTML || '') +
-      '<button class="btn" data-save type="button">' + esc(o.submitLabel || 'حفظ') + '</button>' +
-      (o.onDelete ? '<button class="btn danger" data-del type="button" style="margin-top:8px">حذف</button>' : '');
+      '<button class="btn" data-save type="button">' + esc(o.submitLabel || 'احفظ') + '</button>' +
+      (o.onDelete ? '<button class="btn danger" data-del type="button" style="margin-top:8px">امسح</button>' : '');
     openSheet({
       title: o.title, body: body,
       mount: function (root) {
@@ -191,7 +202,7 @@
         if (o.onDelete) {
           root.querySelector('[data-del]').onclick = function () {
             confirmSheet({
-              title: 'حذف؟', text: o.deleteText || 'الحذف نهائي ومش بيتسترجع.', okLabel: 'احذف', danger: true,
+              title: 'امسح؟', text: o.deleteText || 'المسح نهائي ومش بيتسترجع.', okLabel: 'امسح', danger: true,
               onOk: function () { o.onDelete(); render(); }
             });
           };
@@ -228,11 +239,13 @@
 
   function barChart(months) {
     var max = Math.max.apply(null, months.map(function (m) { return m.value; }).concat([1]));
-    return '<div class="bars">' + months.map(function (m) {
-      var h = Math.max(4, Math.round((m.value / max) * 92));
-      return '<div class="bar"><div class="fill' + (m.value ? '' : ' dim') + '" style="height:' + h + 'px"></div>' +
+    return '<div class="bars-wrap"><div class="bars">' + months.map(function (m) {
+      var h = Math.max(4, Math.round((m.value / max) * 84));
+      var lbl = m.value ? S.fmt(m.value) : '';
+      return '<div class="bar"><span class="bv">' + (lbl && lbl.length > 7 ? '' : lbl) + '</span>' +
+        '<div class="fill' + (m.value ? '' : ' dim') + '" style="height:' + h + 'px"></div>' +
         '<div class="mo">' + m.label + '</div></div>';
-    }).join('') + '</div>';
+    }).join('') + '</div></div>';
   }
 
   function last6() {
@@ -307,7 +320,7 @@
   }
 
   /* ---------------- شاشة القفل وشاشة الإعداد الأول ---------------- */
-  var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgGate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c862"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#lgGate)"/><rect x="10" y="15" width="28" height="19" rx="5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M10 21h28" stroke="#fff" stroke-width="2.6"/><circle cx="31.5" cy="28" r="2.1" fill="#fff"/></svg>';
+  var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lgGate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcbe5a"/><stop offset="1" stop-color="#a67c15"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#lgGate)"/><rect x="10" y="15" width="28" height="19" rx="5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M10 21h28" stroke="#fff" stroke-width="2.6"/><circle cx="31.5" cy="28" r="2.1" fill="#fff"/></svg>';
 
   function gateHead(sub) {
     return '<div class="gate-logo">' + LOGO + '</div>' +
@@ -341,12 +354,12 @@
     wrap.querySelector('#gateGo').onclick = tryIt;
     inp.onkeydown = function (e) { if (e.key === 'Enter') tryIt(); };
 
-    /* نسيت كلمة السر: توضيح إن الحل مسح البيانات، وتأكيد مرتين */
+    /* نسيت كلمة السر: توضيح إن الحل مسح النسخة، وتأكيد مرتين */
     wrap.querySelector('#gateForgot').onclick = function () {
       var inner = wrap.querySelector('.gate-in');
       inner.innerHTML = gateHead('نسيت كلمة السر') +
-        '<div class="gate-warn" style="margin-top:14px">مفيش طريقة نرجّع كلمة السر. الحل الوحيد إننا نمسح كل البيانات اللي على الجهاز ونبدأ من الأول.</div>' +
-        '<button class="btn danger" id="wipe1" type="button">امسح البيانات وابدأ من جديد</button>' +
+        '<div class="gate-warn" style="margin-top:14px">مفيش طريقة نرجّع كلمة السر. الحل الوحيد إننا نامسح كل حاجة اللي على الجهاز ونبدأ من الأول.</div>' +
+        '<button class="btn danger" id="wipe1" type="button">امسح كل حاجة وابدأ من جديد</button>' +
         '<button class="btn ghost" id="wipeBack" type="button">رجوع</button>';
       inner.querySelector('#wipeBack').onclick = function () { wrap.remove(); showLock(done); };
       inner.querySelector('#wipe1').onclick = function () {
@@ -387,7 +400,7 @@
       '<input id="stPass2" class="gate-input" type="password" autocomplete="new-password" placeholder="تاني مرة"></div>' +
       '<div id="stErr" class="gate-err"></div>' +
       '<button class="btn" id="stGo" type="button">يلا نبدأ</button>' +
-      '<div class="gate-note">كل حاجة بتتحفظ على جهازك بس، مفيش سيرفر ولا حساب. كلمة السر بتحمي التطبيق على الجهاز ده، ولو نسيتها الحل مسح البيانات.</div>' +
+      '<div class="gate-note">كل حاجة بتتحفظ على جهازك بس، مفيش سيرفر ولا حساب. كلمة السر بتحمي التطبيق على الجهاز ده، ولو نسيتها الحل مسح النسخة.</div>' +
       '</div></div>';
     document.body.appendChild(wrap);
 

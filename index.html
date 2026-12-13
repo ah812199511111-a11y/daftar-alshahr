@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>دفتر الشهر MANO — مصاريفك الشهرية في مكان واحد</title>
-<meta name="description" content="دفتر الشهر: تابع راتبك ومصاريفك وسلفك وشغلك الإضافي وتسوقك وأقساطك، وكشف حساب شهري. بياناتك على جهازك.">
+<meta name="description" content="دفتر الشهر: تابع راتبك ومصاريفك وسلفك وشغلك الإضافي وتسوقك وأقساطك، وكشف الشهر. بياناتك على جهازك.">
 <meta name="theme-color" content="#b8901f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -62,16 +62,20 @@
 </svg>
 
 <div id="app">
-  <header class="top">
-    <div class="brand">
+  <header class="top" id="topBar">
+    <button class="backbtn hdr-back" id="hdrBack" type="button" aria-label="رجوع" hidden>
+      <svg class="ic sm"><use href="#i-back"/></svg><span>رجوع</span>
+    </button>
+    <div class="brand" id="brandBox">
       <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 48 48"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c862"/><stop offset="1" stop-color="#b8901f"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#lg)"/><rect x="10" y="15" width="28" height="19" rx="5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M10 21h28" stroke="#fff" stroke-width="2.6"/><circle cx="31.5" cy="28" r="2.1" fill="#fff"/></svg>
+        <svg viewBox="0 0 48 48"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcbe5a"/><stop offset="1" stop-color="#a67c15"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#lg)"/><rect x="10" y="15" width="28" height="19" rx="5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M10 21h28" stroke="#fff" stroke-width="2.6"/><circle cx="31.5" cy="28" r="2.1" fill="#fff"/></svg>
       </span>
       <span class="brand-text">
         <span class="brand-name" id="brandName">دفتر الشهر</span>
         <span class="brand-mark" id="brandMark">MANO</span>
       </span>
     </div>
+    <div class="hdr-title" id="hdrTitle" hidden></div>
     <button class="month-pill" id="monthPill" type="button">
       <svg class="ic"><use href="#i-chev"/></svg>
       <span id="monthLabel">—</span>

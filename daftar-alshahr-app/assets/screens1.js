@@ -16,8 +16,8 @@
   function tag(txt) { return '<span class="tag">' + esc(txt) + '</span>'; }
   function acts(id) {
     return '<span class="acts">' +
-      '<button type="button" data-edit="' + id + '" aria-label="تعديل">' + ic('edit', 'sm') + '</button>' +
-      '<button type="button" data-del="' + id + '" aria-label="حذف">' + ic('trash', 'sm') + '</button></span>';
+      '<button type="button" data-edit="' + id + '" aria-label="عدّل">' + ic('edit', 'sm') + '</button>' +
+      '<button type="button" data-del="' + id + '" aria-label="امسح">' + ic('trash', 'sm') + '</button></span>';
   }
   function wire(root, onEdit, onDel) {
     root.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { onEdit(b.dataset.edit); }; });
@@ -26,8 +26,8 @@
   function find(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
   function delFrom(list, id, msg) {
     U.confirmSheet({
-      title: 'حذف؟', text: msg || 'الحذف نهائي.', okLabel: 'احذف', danger: true,
-      onOk: function () { S.remove(list, id); U.render(); U.toast('اتحذف'); }
+      title: 'امسح؟', text: msg || 'المسح نهائي.', okLabel: 'امسح', danger: true,
+      onOk: function () { S.remove(list, id); U.render(); U.toast('اتمسح'); }
     });
   }
 
@@ -105,6 +105,9 @@
     var total = sum.expTotal;
     var bankTotal = S.state.wallets.reduce(function (a, w) { return a + S.walletBalance(w.id); }, 0);
     var hasData = S.state.expenses.length || S.state.extra.length || S.state.shopping.length || S.state.transactions.length || (+S.state.settings.salary > 0);
+    var hasRecords = S.state.expenses.length || S.state.extra.length || S.state.shopping.length || S.state.transactions.length ||
+      S.state.installments.length || S.state.bankTx.length || S.state.loans.length || (S.state.goals || []).length;
+    var st = S.state.settings;
 
     var html = '';
 
@@ -121,11 +124,32 @@
       (sum.carry ? '<span class="pill" style="margin-inline-start:6px">مرحّل: ' + MN(sum.carry) + '</span>' : '') +
       '<span class="art" style="color:var(--gold)">' + ic('wallet') + '</span></div>';
 
+    if (!hasRecords) {
+      /* أول استخدام: مفيش أرقام لسه، فبنوري الخطوة الجاية بدل صفوف أصفار */
+      html += '<div class="card start-card">' +
+        '<div class="start-hello">' + (st.name ? 'أهلاً ' + esc(st.name) : 'أهلاً بيك') + '</div>' +
+        '<div class="start-sub">دفترك فاضي وجاهز. سجّل أول حركة وكل حاجة هتتحسب لوحدها.</div>' +
+        '<button class="btn" id="startExp" type="button">' + ic('plus', 'sm') + ' سجّل أول مصروف</button>' +
+        '<div class="start-duo">' +
+        '<button class="btn ghost" id="startExtra" type="button">دخل إضافي</button>' +
+        '<button class="btn ghost" id="startShop" type="button">مشتريات</button>' +
+        '</div></div>' +
+        '<div class="card"><div class="card-title"><span class="t">' + ic('target') + ' خطوات سريعة</span></div>' +
+        '<button class="qrow" id="qBudgets" type="button"><span class="emo">' + ic('chart') + '</span>' +
+        '<span class="mid"><span class="nm">حدد حد صرف لكل فئة</span><span class="meta">التطبيق ينبهك عند ٨٠٪ وعند التجاوز</span></span>' + ic('back', 'sm') + '</button>' +
+        '<button class="qrow" id="qInstall" type="button"><span class="emo">' + ic('receipt') + '</span>' +
+        '<span class="mid"><span class="nm">ضيف أقساطك</span><span class="meta">تقدم كل قسط وتاريخ التحرر</span></span>' + ic('back', 'sm') + '</button>' +
+        '<button class="qrow" id="qGoals" type="button"><span class="emo">' + ic('dollar') + '</span>' +
+        '<span class="mid"><span class="nm">حدد هدف توفير</span><span class="meta">تابع اللي جمعته ناحية الهدف</span></span>' + ic('back', 'sm') + '</button>' +
+        '</div>';
+    }
+
+    if (hasRecords) {
     html += '<div class="stats">' +
-      ring(sum.expTotal, 'مصاريف الشهر', '#d9483f') +
-      ring(sum.profit, 'أرباح معاملات الشهر', '#3b7ff0') +
-      ring(sum.extraTotal, 'شغل إضافي الشهر', '#1f9d57') +
-      ring(bankTotal, 'رصيد المحافظ', '#b8901f') +
+      ring(sum.expTotal, 'مصاريف الشهر', '#b4372e') +
+      ring(sum.profit, 'أرباح المعاملات', '#1f7a4d') +
+      ring(sum.extraTotal, 'شغل إضافي', '#2f7d5b') +
+      ring(bankTotal, 'رصيد المحافظ', '#9a7b1f') +
       '</div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('chart') + ' المصاريف حسب الفئة</span></div>' +
@@ -139,26 +163,27 @@
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('chart') + ' مصاريف آخر ٦ شهور</span></div>' +
       U.barChart(U.last6()) + '</div>';
+    }
 
-    /* تنبيهات الميزانية */
+    /* تنبيهات حد الصرف */
     var alerts = S.state.settings.budgetsOn ? S.budgetRows(ym).filter(function (r) { return r.state === 'over' || r.state === 'warn'; }) : [];
     if (alerts.length) {
-      html += '<div class="card"><div class="card-title"><span class="t">' + ic('info') + ' ميزانية الفئات</span>' +
+      html += '<div class="card"><div class="card-title"><span class="t">' + ic('info') + ' حدود الفئات</span>' +
         '<span class="tag">' + alerts.length + ' تنبيه</span></div>' +
         alerts.slice(0, 3).map(function (r) {
-          return '<div class="row" style="padding:8px 0"><span class="emo">' + r.cat.emoji + '</span><span class="mid">' +
+          return '<div class="row" style="padding:8px 0"><span class="emo cat" style="background:' + r.cat.color + '1a;color:' + r.cat.color + '">' + ic((window.Screens._catIconName || function () { return 'tag'; })(r.cat.id)) + '</span><span class="mid">' +
             '<span class="nm">' + esc(r.cat.name) + ' ' + (r.state === 'over' ? '<span class="tag" style="color:#d9483f;border-color:#f0cdc9;background:#fdf1f0">تجاوزت</span>' : '<span class="tag">قربت</span>') + '</span>' +
             '<span class="meta">' + MN(r.spent) + ' من ' + MN(r.budget) + '</span>' +
             U.pbar(r.pct, r.state === 'over' ? '#d9483f' : r.state === 'warn' ? '#e8a33d' : '#1f9d57') + '</span>' +
             '<span class="amt ' + (r.state === 'over' ? 'neg' : '') + '">' + Math.round(r.pct * 100) + '%</span></div>';
         }).join('') +
-        '<button class="btn ghost" id="goBudgets" type="button" style="margin-top:10px">الميزانية الشهرية</button></div>';
+        '<button class="btn ghost" id="goBudgets" type="button" style="margin-top:10px">حد الصرف</button></div>';
     }
 
-    /* أهداف الادخار */
+    /* أهداف التوفير */
     var goals = S.state.goals || [];
     if (goals.length) {
-      html += '<div class="card"><div class="card-title"><span class="t">' + ic('dollar') + ' أهداف الادخار</span></div>' +
+      html += '<div class="card"><div class="card-title"><span class="t">' + ic('dollar') + ' أهداف التوفير</span></div>' +
         goals.slice(0, 2).map(function (g) {
           var gi = S.goalInfo(g);
           return '<div style="padding:6px 0"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px">' +
@@ -172,6 +197,12 @@
       fab: { label: 'مصروف جديد', onClick: function () { window.Screens._expenseForm(null); } },
       mount: function (root) {
         var gs = root.querySelector('#goSet'); if (gs) gs.onclick = function () { U.go('settings'); };
+        var se = root.querySelector('#startExp'); if (se) se.onclick = function () { window.Screens._expenseForm(null); };
+        var sx = root.querySelector('#startExtra'); if (sx) sx.onclick = function () { window.Screens._extraForm(null); };
+        var ss = root.querySelector('#startShop'); if (ss) ss.onclick = function () { window.Screens._shopForm(null); };
+        var qb = root.querySelector('#qBudgets'); if (qb) qb.onclick = function () { U.go('budgets'); };
+        var qi = root.querySelector('#qInstall'); if (qi) qi.onclick = function () { U.go('bank'); };
+        var qg = root.querySelector('#qGoals'); if (qg) qg.onclick = function () { U.go('goals'); };
         var gb = root.querySelector('#goBudgets'); if (gb) gb.onclick = function () { U.go('budgets'); };
       }
     };
@@ -262,11 +293,11 @@
         '<div class="field"><label>تاريخ النهاية (اختياري)</label><input type="date" id="repEnd"></div></div>' : '');
 
     U.formSheet({
-      title: isNew ? 'إضافة مصروف' : 'تعديل مصروف',
+      title: isNew ? 'سجّل مصروف' : 'عدّل مصروف',
       fields: fields,
       extraHTML: extraHTML,
       onDelete: isNew ? null : function () {
-        S.remove(S.state.expenses, ex.id); U.render(); U.toast('اتحذف');
+        S.remove(S.state.expenses, ex.id); U.render(); U.toast('اتمسح');
       },
       mount: function (root) {
         var rowsBox = root.querySelector('#splitRows');
@@ -374,8 +405,8 @@
     var sum = S.summary(ym);
     var html = filterBar('transactions');
     html += '<div class="duo">' +
-      '<div class="card"><div class="cap">إجمالي المدفوع</div><div class="val neg">' + M(sum.dealsCost) + '</div></div>' +
-      '<div class="card"><div class="cap">إجمالي المقبوض</div><div class="val pos">' + M(sum.dealsCollected) + '</div></div></div>';
+      '<div class="card"><div class="cap">المدفوع</div><div class="val neg">' + M(sum.dealsCost) + '</div></div>' +
+      '<div class="card"><div class="cap">المقبوض</div><div class="val pos">' + M(sum.dealsCollected) + '</div></div></div>';
 
     if (sum.dealsPending > 0) {
       html += '<div class="card tight" style="display:flex;justify-content:space-between;align-items:center">' +
@@ -417,7 +448,7 @@
     var isNew = !t;
     t = t || { date: S.todayISO(), wallet: S.state.wallets[0].id };
     U.formSheet({
-      title: isNew ? 'إضافة معاملة' : 'تعديل معاملة',
+      title: isNew ? 'إضافة معاملة' : 'عدّل معاملة',
       fields: [
         { key: 'name', label: 'اسم الصفقة / المحل', type: 'text', value: t.name || '', required: true, placeholder: 'بيع تليفون' },
         { key: 'cost', label: 'المدفوع (التكلفة)', type: 'amount', value: t.cost == null ? '' : t.cost, hintHTML: 'حاسبة جوه الخانة: <code>1200+300</code>' },
@@ -426,7 +457,7 @@
         { key: 'wallet', label: 'المحفظة', type: 'select', value: t.wallet || S.state.wallets[0].id, options: walletOptions() },
         { key: 'note', label: 'ملاحظة', type: 'textarea', value: t.note || '' }
       ],
-      onDelete: isNew ? null : function () { S.remove(S.state.transactions, t.id); U.render(); U.toast('اتحذفت'); },
+      onDelete: isNew ? null : function () { S.remove(S.state.transactions, t.id); U.render(); U.toast('اتمسحت'); },
       onSubmit: function (v) {
         S.upsert(S.state.transactions, { id: t.id, name: v.name, cost: v.cost || 0, collected: v.collected || 0, date: v.date, wallet: v.wallet, note: v.note });
         U.render(); U.toast('اتحفظت');
@@ -492,7 +523,7 @@
     var isNew = !l;
     l = l || { dir: 'out', date: S.todayISO() };
     U.formSheet({
-      title: isNew ? 'إضافة سلفة' : 'تعديل سلفة',
+      title: isNew ? 'إضافة سلفة' : 'عدّل سلفة',
       fields: [
         { key: 'person', label: 'اسم الشخص', type: 'text', value: l.person || '', required: true },
         { key: 'dir', label: 'النوع', type: 'select', value: l.dir || 'out', options: [{ v: 'out', label: 'أعطيت (لي — هيرجعلي)' }, { v: 'in', label: 'أخذت (علي — هسدده)' }] },
@@ -501,7 +532,7 @@
         { key: 'due', label: 'تاريخ الاستحقاق', type: 'date', value: l.due || '' },
         { key: 'note', label: 'ملاحظة', type: 'textarea', value: l.note || '' }
       ],
-      onDelete: isNew ? null : function () { S.remove(S.state.loans, l.id); U.render(); U.toast('اتحذفت'); },
+      onDelete: isNew ? null : function () { S.remove(S.state.loans, l.id); U.render(); U.toast('اتمسحت'); },
       onSubmit: function (v) {
         S.upsert(S.state.loans, { id: l.id, person: v.person, dir: v.dir, principal: v.principal, paid: v.paid || 0, due: v.due, note: v.note, date: l.date || S.todayISO() });
         U.render(); U.toast('اتحفظت');
@@ -515,8 +546,8 @@
     var list = S.state.extra.filter(function (e) { return S.ymOf(e.date) === ym; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     var sum = S.summary(ym);
     var html = '<div class="duo">' +
-      '<div class="card"><div class="cap">إجمالي الساعات</div><div class="val" style="color:#b8901f">' + MN(sum.extraHours) + ' ساعة</div></div>' +
-      '<div class="card"><div class="cap">إجمالي المستحق</div><div class="val pos">' + M(sum.extraTotal) + '</div></div></div>';
+      '<div class="card"><div class="cap">الساعات</div><div class="val" style="color:#b8901f">' + MN(sum.extraHours) + ' ساعة</div></div>' +
+      '<div class="card"><div class="cap">المستحق</div><div class="val pos">' + M(sum.extraTotal) + '</div></div></div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('bolt') + ' أيام الشغل الإضافي</span></div>';
     if (!list.length) {
@@ -532,7 +563,7 @@
           return '<div class="row"><span class="emo">' + ic('bolt') + '</span><span class="mid">' +
             '<span class="nm">' + esc(e.note || 'شيفت إضافي') + '</span>' +
             '<span class="meta">' + MN(e.hours) + ' ساعة × ' + MN(e.rate) + ' · ' + dt(e.date) + '</span>' +
-            '<span class="meta" style="color:#b8901f">الإجمالي التراكمي: <b>' + MN(cum) + '</b></span></span>' +
+            '<span class="meta" style="color:#b8901f">اللي صرفته التراكمي: <b>' + MN(cum) + '</b></span></span>' +
             '<span class="amt pos">+' + MN(amt) + '</span>' + acts(e.id) + '</div>';
         }).join('');
       }).join('') + '</div>';
@@ -549,7 +580,7 @@
     var isNew = !x;
     x = x || { date: S.todayISO(), wallet: S.state.wallets[0].id };
     U.formSheet({
-      title: isNew ? 'إضافة شغل إضافي' : 'تعديل',
+      title: isNew ? 'إضافة شغل إضافي' : 'عدّل',
       fields: [
         { key: 'date', label: 'التاريخ', type: 'date', value: x.date || S.todayISO() },
         { key: 'hours', label: 'عدد الساعات', type: 'number', value: x.hours == null ? '' : x.hours, required: true },
@@ -557,7 +588,7 @@
         { key: 'wallet', label: 'المحفظة', type: 'select', value: x.wallet || S.state.wallets[0].id, options: walletOptions() },
         { key: 'note', label: 'ملاحظة', type: 'text', value: x.note || '', placeholder: 'شيفت إضافي' }
       ],
-      onDelete: isNew ? null : function () { S.remove(S.state.extra, x.id); U.render(); U.toast('اتحذف'); },
+      onDelete: isNew ? null : function () { S.remove(S.state.extra, x.id); U.render(); U.toast('اتمسح'); },
       onSubmit: function (v) {
         S.upsert(S.state.extra, { id: x.id, date: v.date, hours: v.hours, rate: v.rate, wallet: v.wallet, note: v.note });
         U.render(); U.toast('اتحفظ');
@@ -595,7 +626,7 @@
     var isNew = !s;
     s = s || { date: S.todayISO(), cat: 'clothes', wallet: S.state.wallets[0].id };
     U.formSheet({
-      title: isNew ? 'إضافة مشتريات' : 'تعديل',
+      title: isNew ? 'إضافة مشتريات' : 'عدّل',
       fields: [
         { key: 'item', label: 'إيه اللي اشتريته؟', type: 'text', value: s.item || '', required: true },
         { key: 'cat', label: 'النوع', type: 'select', value: s.cat || 'clothes', options: catOptions() },
@@ -604,7 +635,7 @@
         { key: 'wallet', label: 'المحفظة', type: 'select', value: s.wallet || S.state.wallets[0].id, options: walletOptions() },
         { key: 'note', label: 'ملاحظة', type: 'text', value: s.note || '' }
       ],
-      onDelete: isNew ? null : function () { S.remove(S.state.shopping, s.id); U.render(); U.toast('اتحذف'); },
+      onDelete: isNew ? null : function () { S.remove(S.state.shopping, s.id); U.render(); U.toast('اتمسح'); },
       onSubmit: function (v) {
         S.upsert(S.state.shopping, { id: s.id, item: v.item, cat: v.cat, price: v.price, date: v.date, wallet: v.wallet, note: v.note });
         U.render(); U.toast('اتحفظ');

@@ -1,4 +1,4 @@
-/* ===== دفتر الشهر — طبقة البيانات =====
+/* ===== دفتر الشهر — طبقة النسخة =====
    كل حاجة بتتحفظ في localStorage على الجهاز نفسه. مفيش سيرفر ومفيش حساب.
    أي حساب (رصيد، متبقي، أقساط، ميزانية) بيتحسب من السجلات نفسها، مش مخزّن. */
 (function () {
@@ -45,19 +45,19 @@
 
   /* ---------------- الفئات ---------------- */
   var CATS = [
-    { id: 'home', name: 'سكن', emoji: '🏠', color: '#d9b441', need: 'need' },
-    { id: 'food', name: 'أكل وشرب', emoji: '🍽️', color: '#3b7ff0', need: 'need' },
-    { id: 'bills', name: 'فواتير', emoji: '💡', color: '#1f9d57', need: 'need' },
-    { id: 'transport', name: 'مواصلات', emoji: '🚗', color: '#d9467e', need: 'need' },
-    { id: 'health', name: 'صحة', emoji: '💊', color: '#14b8a6', need: 'need' },
-    { id: 'net', name: 'إنترنت', emoji: '📶', color: '#0ea5e9', need: 'need' },
-    { id: 'edu', name: 'تعليم', emoji: '📚', color: '#8b5cf6', need: 'normal' },
-    { id: 'clothes', name: 'ملابس', emoji: '👕', color: '#e879a6', need: 'normal' },
-    { id: 'fun', name: 'ترفيه', emoji: '🎬', color: '#f59e0b', need: 'extra' },
-    { id: 'gifts', name: 'هدايا', emoji: '🎁', color: '#a855f7', need: 'normal' },
-    { id: 'other', name: 'أخرى', emoji: '📦', color: '#9ca3af', need: 'normal' }
+    { id: 'home', name: 'سكن', emoji: '🏠', color: '#b08a2e', need: 'need' },
+    { id: 'food', name: 'أكل وشرب', emoji: '🍽️', color: '#a8663a', need: 'need' },
+    { id: 'bills', name: 'فواتير', emoji: '💡', color: '#6e8b7a', need: 'need' },
+    { id: 'transport', name: 'مواصلات', emoji: '🚗', color: '#7a8a99', need: 'need' },
+    { id: 'health', name: 'صحة', emoji: '💊', color: '#9b7b8e', need: 'need' },
+    { id: 'net', name: 'إنترنت', emoji: '📶', color: '#5f8a93', need: 'need' },
+    { id: 'edu', name: 'تعليم', emoji: '📚', color: '#7e8aa8', need: 'normal' },
+    { id: 'clothes', name: 'ملابس', emoji: '👕', color: '#b0899b', need: 'normal' },
+    { id: 'fun', name: 'ترفيه', emoji: '🎬', color: '#c08552', need: 'extra' },
+    { id: 'gifts', name: 'هدايا', emoji: '🎁', color: '#9a85a8', need: 'normal' },
+    { id: 'other', name: 'أخرى', emoji: '📦', color: '#8a857a', need: 'normal' }
   ];
-  var NEED = { need: { label: 'ضروري', color: '#1f9d57' }, normal: { label: 'عادي', color: '#3b7ff0' }, extra: { label: 'غير ضروري', color: '#d9467e' } };
+  var NEED = { need: { label: 'ضروري', color: '#2f7d5b' }, normal: { label: 'عادي', color: '#b08a2e' }, extra: { label: 'غير ضروري', color: '#b4552e' } };
 
   function blank() {
     return {
@@ -110,7 +110,7 @@
   }
   function reset() { state = blank(); save(); }
 
-  /* ---------------- إضافة/تعديل/حذف ---------------- */
+  /* ---------------- إضافة/عدّل/امسح ---------------- */
   function upsert(list, obj) {
     if (!obj.id) obj.id = uid(list === state.expenses ? 'ex' : 'it');
     var i = -1;
