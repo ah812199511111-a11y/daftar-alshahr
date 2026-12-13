@@ -149,7 +149,7 @@
       ring(sum.expTotal, 'مصاريف الشهر', '#b4372e') +
       ring(sum.profit, 'أرباح المعاملات', '#1f7a4d') +
       ring(sum.extraTotal, 'شغل إضافي', '#2f7d5b') +
-      ring(bankTotal, 'رصيد المحافظ', '#9a7b1f') +
+      ring(bankTotal, 'رصيد المحافظ', '#0f766e') +
       '</div>';
 
     html += '<div class="card"><div class="card-title"><span class="t">' + ic('chart') + ' المصاريف حسب الفئة</span></div>' +

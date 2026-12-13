@@ -255,7 +255,7 @@
       for (var j = 0; j < k; j++) m = S.prevYM(m);
       out.push({ label: S.monthShort(m), value: S.summary(m).expTotal });
     }
-    return out;
+    return out.reverse();
   }
 
   /* ---------------- التنقل ---------------- */
